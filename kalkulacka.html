@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kalkulačka kolejových spojek</title>
+<meta name="description" content="Kalkulačka kolejové spojky pro hru Infinite Rails: z osové vzdálenosti dvou rovnoběžných kolejí a typu výhybek spočítá délku spojovací koleje po 0,1 m. Obsahuje nákres, tabulku délek, vlastní výhybky a jejich změřené výhybky ze hry i jejich doladění podle hotových spojek. Modrý panel s kolejovým plánem. Druhý režim navrhne zhlaví s více kolejemi kus po kuse. Railway crossover, turnout and yard ladder calculator.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10131c);--ink:light-dark(#11151f,#eef0f6);--dim:light-dark(#525a6b,#a9b1c3);--line:light-dark(#c9cedb,#39415a);--blue:light-dark(#1746d1,#1a3da8);--link:light-dark(#1746d1,#9db6ff);--yel:#ffd91a;--bad:light-dark(#b3201a,#ff9a90)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,"Segoe UI",sans-serif;overflow-x:clip}
+.band{padding:clamp(22px,3.5vw,48px) max(4vw,16px)}.in{max-width:1240px;margin:auto}
+.top{background:var(--blue);color:#fff}
+h1{font-size:clamp(30px,4vw,42px);line-height:1.05;font-weight:600;margin:0 0 20px}
+h2{font-size:26px;line-height:1.15;font-weight:600;margin:0 0 10px}
+p{margin:0 0 14px;max-width:68ch}
+label,legend{font-weight:500;font-size:15px}
+input,select,textarea,button{font:inherit;font-size:16px;min-height:44px;border-radius:4px}
+input:not([type=radio]),select,textarea{display:block;width:100%;margin-top:4px;padding:8px 11px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+button{padding:8px 16px;border:1px solid currentColor;background:none;color:inherit;font-weight:500;cursor:pointer}
+button.go{background:var(--blue);color:#fff;border-color:var(--blue)}
+:focus-visible{outline:3px solid var(--yel);outline-offset:2px;box-shadow:0 0 0 2px #11151f}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:14px;align-items:end}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.chips button{min-width:60px;padding:8px 10px}
+.chips button[aria-pressed=true]{background:#fff;color:#1746d1}
+svg{display:block;width:100%;margin:18px 0 8px}svg text{font:500 15px Barlow,"Segoe UI",sans-serif;fill:#fff}svg .y{fill:var(--yel);font-size:18px;font-weight:600}
+.res{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,2fr);gap:20px 40px;align-items:end}
+.big{font-size:clamp(56px,9vw,96px);line-height:.95;font-weight:600;color:var(--yel);white-space:nowrap}
+dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px 24px;margin:0}dt{font-size:14px}dd{margin:0;font-size:22px;font-weight:600}
+#msg{margin:14px 0 0;font-weight:500}#msg:empty{display:none}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:40px clamp(28px,5vw,72px)}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:9px 6px;border-bottom:1px solid var(--line)}th{font-size:14px;font-weight:500;color:var(--dim);vertical-align:bottom}th:first-child,td:first-child{text-align:left}td:nth-child(2){font-weight:600;font-size:18px}
+tr.on td{background:light-dark(#fff3a8,#4a4210)}
+fieldset{border:0;padding:0;margin:0 0 16px;display:flex;flex-wrap:wrap;gap:4px 20px}legend{padding:0}
+fieldset label{display:flex;align-items:center;gap:8px;min-height:44px}input[type=radio]{min-height:0;width:20px;height:20px;accent-color:var(--link);margin:0}
+.dim{color:var(--dim);font-size:15px}.bad{color:var(--bad)}
+#out{margin:16px 0;min-height:24px;font-weight:500}
+ul{list-style:none;padding:0;margin:22px 0 0}li{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;border-top:1px solid var(--line);padding:10px 0}li span{flex:1 1 220px}
+details{margin-top:20px;border-top:1px solid var(--line);padding-top:8px}summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:500;color:var(--link)}
+[hidden]{display:none!important}
+.tabs{margin:0 0 18px}.steps th{color:#fff}.steps th,.steps td{border-color:rgba(255,255,255,.35)}.steps td:nth-child(2){color:var(--yel);font-size:24px;line-height:1.2;white-space:nowrap}.steps .sw td{font-size:15px}
+#zmsg{font-weight:500}#zmsg:empty{display:none}
+@media(max-width:760px){.two,.res{grid-template-columns:minmax(0,1fr)}}
+</style></head><body>
+<section class="band top"><div class="in">
+<h1>Kalkulačka kolejových spojek</h1><p style="margin:6px 0 10px"><a href="index.html" style="color:inherit;text-decoration:underline">Plánovač zhlaví</a></p>
+<div class="chips tabs" id="views"><button data-v="spojka" id="v-spojka">Kolejová spojka</button><button data-v="zhlavi" id="v-zhlavi">Zhlaví</button></div>
+<div id="spojka"><div class="row">
+<label>Osová vzdálenost kolejí (m)<input id="d" inputmode="decimal" autocomplete="off"></label>
+<label>Výhybka A<select id="A"></select></label>
+<label>Výhybka B<select id="B"></select></label>
+</div>
+<div class="chips" id="chips" aria-label="Rychlá volba osové vzdálenosti"></div>
+<svg id="pic" role="img" aria-label="Nákres kolejové spojky"></svg>
+<div class="res" aria-live="polite">
+<div><div>Délka spojovací koleje</div><div class="big" id="L"></div></div>
+<dl id="facts"></dl></div>
+<p id="msg"></p></div>
+<div id="zhlavi" hidden>
+<div class="row">
+<label>Výhybka<select id="zt"></select></label>
+<label>Osové vzdálenosti po sobě (m)<input id="zd" autocomplete="off"></label>
+<label>Poslední kolej<select id="zl"><option value="arc">Připojit obloukem</option><option value="sw">Připojit výhybkou</option></select></label>
+<label id="zrw">Poloměr oblouku (m)<input id="zr" inputmode="decimal" autocomplete="off"></label>
+</div>
+<div class="chips"><button id="z-add">Přidat kolej</button><button id="z-del">Ubrat kolej</button></div>
+<svg id="zpic" role="img" aria-label="Nákres zhlaví"></svg>
+<p id="zmsg" role="status"></p>
+<table class="steps"><thead><tr><th>Kus po kuse</th><th>Délka</th><th>Od hlavní koleje</th></tr></thead><tbody id="zsteps"></tbody></table>
+</div>
+</div></section>
+
+<section class="band" id="zinfo" hidden><div class="in two">
+<div><h2>Jak zhlaví postavit</h2>
+<p>Začni výhybkou v hlavní koleji. Každý další kus napoj na konec předchozího, v pořadí podle tabulky.</p>
+<p>První výhybka odbočuje z hlavní koleje. Všechny další odbočují na opačnou stranu, takže se jejich odbočky srovnají s hlavní kolejí. Je-li první levá, ostatní jsou pravé.</p></div>
+<div><h2>Když to nesedí</h2>
+<p>Osovou vzdálenost změř u první odbočné koleje a uprav první žlutý kus. Koleje moc blízko u sebe znamenají, že je kus krátký. <span id="zper"></span></p>
+<p>Výpočet počítá se stejným typem výhybky v celém zhlaví. Různé typy mají různý úhel a koleje by pak nebyly rovnoběžné. Trojcestnou, symetrickou a angličana tu zatím vybrat nejde.</p></div>
+</div></section>
+
+<section class="band" id="sinfo"><div class="in two">
+<div><h2>Délky pro další vzdálenosti</h2>
+<p class="dim">Platí pro výhybky vybrané nahoře.</p>
+<table><thead><tr><th>Osy (m)</th><th>Kolej (m)</th><th>Odchylka (mm)</th></tr></thead><tbody id="tab"></tbody></table></div>
+
+<div><h2>Zpřesnit nebo přidat výhybku</h2>
+<p>Výhybky S, M a L jsou ověřené přímo ve hře spojkou na 5 m i v zhlaví. Ostatní jsou změřené jen ze snímků, takže délka může o pár desetin metru nesedět. Opraví to jedna doladěná spojka. Levé a pravé výhybky mají stejné rozměry.</p>
+<fieldset id="mode"><legend>Co o výhybce víš?</legend>
+<label><input type="radio" name="m" value="one" id="m-one" checked>Jednu hotovou spojku</label>
+<label><input type="radio" name="m" value="cal" id="m-cal">Dvě hotové spojky</label>
+<label><input type="radio" name="m" value="arc" id="m-arc">Poloměr a úhel</label>
+<label><input type="radio" name="m" value="dim" id="m-dim">Přesné rozměry</label></fieldset>
+<p class="dim" id="hint"></p>
+<div class="row" id="fields"></div>
+<div id="out" aria-live="polite"></div>
+<div class="chips"><button class="go" id="save">Uložit výhybku</button></div>
+<ul id="own"></ul>
+<details><summary>Sdílet výhybky s kamarády</summary>
+<p class="dim">Vlastní výhybky se ukládají jen v tomto prohlížeči. Zkopíruj kód a pošli ho, kamarád ho sem vloží a načte.</p>
+<label>Kód výhybek<textarea id="code" rows="4" spellcheck="false"></textarea></label>
+<div class="chips"><button id="copy">Zkopírovat moje výhybky</button><button id="load">Načíst vložený kód</button></div>
+<p id="shareMsg" class="dim" role="status"></p></details>
+</div></div></section>
+
+<script>
+{
+const $=i=>document.getElementById(i),rad=Math.PI/180;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const num=s=>{s=String(s??'').trim().replace(/\s/g,'').replace(',','.');return /^-?(\d+\.?\d*|\.\d+)$/.test(s)?+s:NaN};
+// úhel: "1:9" nebo stupně
+const angle=s=>{const m=String(s).replace(/\s/g,'').match(/^1:(.+)$/);return m?Math.atan(1/num(m[1]))/rad:num(String(s).replace('°',''))};
+const f=(v,n=2)=>v.toLocaleString('cs-CZ',{minimumFractionDigits:n,maximumFractionDigits:n});
+// a = začátek výhybky -> průsečík os, b = průsečík -> konec odbočky
+const real=(id,name,n,a,b)=>{const r=Math.atan(1/n);return{id,name,ang:r/rad,y:b*Math.sin(r),x:a+b*Math.cos(r)}};
+const base=[real('r1','1:7,5 R190 (skutečná)',7.5,12.611,12.611),real('r2','1:9 R190 (skutečná)',9,10.523,16.615),real('r3','1:9 R300 (skutečná)',9,16.615,16.615),real('r4','1:12 R500 (skutečná)',12,20.797,20.797),real('r5','1:14 R760 (skutečná)',14,27.108,27.108)];
+// Změřeno ze snímků hry (měřítko podle os 5 m). ey, ea = odhad chyby odskoku v m a úhlu ve stupních
+const game=[['g-s','Výhybka S',10.835,1.9924,17.05,.05,17.54,5.4],['g-m','Výhybka M',7.389,1.9791,31.05,.04,31.08,8.1],['g-l','Výhybka L',5.142,1.9802,44.7,.02,44.72,11.6],['g-p','Výhybka +',12.6,3.36,25.1,.2,25.51],['g-a','Angličan (i zrcadlový)',12.6,1.98,21.6,.2],['g-t1','Trojcestná, bližší odbočka',12.6,3.36,25.1,.2],['g-t2','Trojcestná, vzdálenější odbočka',12.6,3.36,29,.2],['g-y','Symetrická',6.4,1.67,24.95,.2]].map(([id,name,ang,y,x,ea,T,L0])=>({id,name,ang,y,x,ea,T,L0,ey:L0?.005:.015}));
+// T = délka přímé větve, L0 = délka spojky na 5 m ověřená ve hře (S, M, L)
+const through=t=>t.T||t.x-t.y/Math.tan(t.ang*rad)+t.y/Math.sin(t.ang*rad);
+const KEY='spojky-v1';
+let S={v:2,d:'5',A:'g-m',B:'g-m',own:[],mode:'one',form:{},view:'spojka',zt:'g-s',zd:'5; 5',zl:'arc',zr:'150'};
+const all=()=>[...S.own,...game,...base],get=id=>all().find(t=>t.id===id)||game[1];
+const valid=t=>t&&typeof t.name==='string'&&t.name.trim()&&[t.ang,t.y,t.x].every(Number.isFinite)&&t.ang>0&&t.ang<60&&t.y>=0&&t.x>0;
+
+// Příčný a podélný posun na 1 m koleje. Různé úhly = oblouk s plynulou změnou směru.
+const unit=(A,B)=>{const p=A.ang*rad,q=B.ang*rad,k=q-p;return Math.abs(k)<1e-6?{s:Math.sin(p),c:Math.cos(p),k:0}:{s:(Math.cos(p)-Math.cos(q))/k,c:(Math.sin(q)-Math.sin(p))/k,k}};
+const solve=(A,B,d)=>{const u=unit(A,B),min=A.y+B.y,exact=(d-min)/u.s,L=Math.max(0,Math.round(exact*10+1e-9)/10),real=min+L*u.s;return{u,min,exact,L,real,err:Math.round((real-d)*1000)||0,run:A.x+B.x+L*u.c,ok:exact>-.05}};
+
+// Možná chyba délky kvůli nepřesně změřeným výhybkám
+const tol=(A,B,R)=>{const y=((A.ey||0)+(B.ey||0))/R.u.s,a=Math.abs(R.L-(A===B&&A.L0||0))*((A.ea||0)+(B.ea||0))/2/((A.ang+B.ang)/2);return Math.hypot(y,a)};
+const tuned=()=>get(S.A).name.replace(/ \(doladěná\)$/,'')+' (doladěná)';
+
+const forms={
+one:{hint:'Postav jednu spojku ze dvou stejných výhybek a délku koleje dolaď ručně, aby seděla. Nahoře měj tuto výhybku vybranou jako A. Úhel zůstane, opraví se odskok.',
+ fields:[['d0','Osová vzdálenost (m)','5'],['l0','Délka koleje, která ve hře sedí (m)','']],
+ calc(v){const d=num(v.d0),l=num(v.l0),A=get(S.A);if(!(d>0&&l>=0))return'Zadej osovou vzdálenost a délku koleje, která ve hře sedí.';const y=(d-l*Math.sin(A.ang*rad))/2;return y>0?{ang:A.ang,y,x:A.x,T:A.T,guess:A.guess,warn:Math.abs(y-A.y)>.1?`Pozor, ${A.name} měla odskok ${f(A.y,3)} m. Zkontroluj, jestli je nahoře vybraná správná výhybka.`:''}:'Kolej je na tuto osovou vzdálenost moc dlouhá.'}},
+cal:{hint:'Postav dvě spojky ze stejných výhybek, každou na jinou osovou vzdálenost, a délku koleje dolaď ručně. Čím víc se délky liší, tím přesnější výsledek. Rozdíl by měl být aspoň 10 m.',
+ fields:[['d1','Spojka 1: osová vzdálenost (m)','4,75'],['l1','Spojka 1: délka koleje (m)','9,8'],['d2','Spojka 2: osová vzdálenost (m)','7,00'],['l2','Spojka 2: délka koleje (m)','30,2']],
+ calc(v){const[d1,l1,d2,l2]=['d1','l1','d2','l2'].map(k=>num(v[k])),s=(d2-d1)/(l2-l1);if([d1,l1,d2,l2].some(Number.isNaN))return'Vyplň všechna čtyři čísla.';if(!(s>0&&s<.86))return'Tyhle dvě spojky k sobě nesedí. Větší osová vzdálenost musí mít delší kolej.';const y=(d1-l1*s)/2;if(y<0)return'Vychází záporný odskok odbočky. Zkontroluj naměřené hodnoty.';const ang=Math.asin(s)/rad;return{ang,y,x:y/Math.tan(ang*rad/2),guess:true,warn:Math.abs(l2-l1)<10?'Délky kolejí se liší o méně než 10 m, výsledek může být nepřesný.':''}}},
+arc:{hint:'Pro výhybku, jejíž odbočka je oblouk od samého začátku. Pokud za obloukem pokračuje rovně, doplň délku rovného konce.',
+ fields:[['r','Poloměr odbočky (m)','300'],['a','Úhel (stupně nebo 1:9)','1:9'],['t','Rovný konec za obloukem (m)','0']],
+ calc(v){const r=num(v.r),ang=angle(v.a),t=num(v.t||'0');if(!(r>0&&ang>0&&ang<60&&t>=0))return'Zadej poloměr, úhel a délku rovného konce.';const q=ang*rad;return{ang,y:r*(1-Math.cos(q))+t*Math.sin(q),x:r*Math.sin(q)+t*Math.cos(q)}}},
+dim:{hint:'Odskok je kolmá vzdálenost konce odbočky od osy přímé koleje. Délka se měří podél přímé koleje od začátku výhybky ke konci odbočky.',
+ fields:[['y','Odskok konce odbočky (m)','1,835'],['a2','Úhel (stupně nebo 1:9)','1:9'],['x','Délka podél přímé koleje (m)','33,13']],
+ calc(v){const y=num(v.y),ang=angle(v.a2),x=num(v.x);return y>=0&&ang>0&&ang<60&&x>0?{y,ang,x}:'Zadej odskok, úhel a délku.'}}};
+const formVals=()=>{const v={};forms[S.mode].fields.forEach(([k,,def])=>v[k]=S.form[k]??def);return v};
+
+const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+const selects=()=>{for(const k of['A','B']){if(!all().some(t=>t.id===S[k]))S[k]='g-m';const o=l=>l.map(t=>`<option value="${esc(t.id)}">${esc(t.name)}</option>`).join('');$(k).innerHTML=(S.own.length?`<optgroup label="Moje výhybky">${o(S.own)}</optgroup>`:'')+`<optgroup label="Infinite Rails">${o(game)}</optgroup><optgroup label="Skutečná železnice">${o(base)}</optgroup>`;$(k).value=S[k]}
+ const zo=[...S.own,...game.filter(t=>t.T),...base];if(!zo.some(t=>t.id===S.zt))S.zt='g-s';$('zt').innerHTML=zo.map(t=>`<option value="${esc(t.id)}">${esc(t.name)}</option>`).join('');$('zt').value=S.zt;
+ $('own').innerHTML=S.own.map(t=>`<li><span><b>${esc(t.name)}</b><br><span class="dim">úhel ${f(t.ang,3)}°, odskok ${f(t.y,3)} m</span></span><button data-e="${esc(t.id)}">Upravit</button><button data-x="${esc(t.id)}">Smazat</button></li>`).join('')};
+const drawForm=()=>{const F=forms[S.mode],v=formVals();$('m-'+S.mode).checked=true;$('hint').textContent=F.hint;
+ $('fields').innerHTML=F.fields.map(([k,l])=>`<label>${l}<input id="f-${k}" data-k="${k}" inputmode="${k[0]==='a'?'text':'decimal'}" autocomplete="off" value="${esc(v[k])}"></label>`).join('')+`<label>Název výhybky<input id="f-name" data-k="name" autocomplete="off" maxlength="40" placeholder="${esc(S.mode==='one'?tuned():'např. Výhybka M')}" value="${esc(S.form.name??'')}"></label>`;check()};
+const check=()=>{const r=forms[S.mode].calc(formVals()),o=$('out');o.className=typeof r==='string'?(r.startsWith('Zadej')?'dim':'bad'):'';o.textContent=typeof r==='string'?r:`Úhel ${f(r.ang,3)}° (1:${f(1/Math.tan(r.ang*rad),1)}), odskok ${f(r.y,3)} m. ${r.warn||''}`;return r};
+
+// Zhlaví: 1. výhybka z hlavní koleje, další leží v šikmé koleji a odbočují zpět do směru hlavní
+const ladder=(t,ds,last,R)=>{const a=t.ang*rad,s=Math.sin(a),c=Math.cos(a),T=through(t),back=t.x*s-t.y*c,out=[];let off=t.y,D=0;
+ for(let i=0;i<ds.length;i++){D+=ds[i];const arc=last==='arc'&&i===ds.length-1,add=arc?R*(1-c):back,exact=(D-off-add)/s,g=Math.max(0,Math.round(exact*10+1e-9)/10),real=off+g*s+add;
+  // odhad chyby délky z nejistoty úhlu a odskoku
+  const da=(t.ea||0)*rad,e=Math.hypot(arc?R*da:i?ds[i]*da/s/s:t.x*da/s,t.ea?.05:0);
+  out.push({i,D,arc,off,exact,g,real,e,ok:exact>-.05,min:off+add,maxR:(D-off)/(1-c)});if(exact<=-.05)break;off+=g*s+T*s}
+ return out};
+const dists=()=>S.zd.split(/[;\s]+/).filter(Boolean).map(num);
+const drawZ=()=>{const t=get(S.zt),ds=dists(),R=num(S.zr),good=ds.length&&ds.length<=10&&ds.every(d=>d>0)&&(S.zl!=='arc'||R>0);
+ $('zrw').hidden=S.zl!=='arc';$('z-del').disabled=ds.length<2;$('z-add').disabled=ds.length>=10;
+ const l=good?ladder(t,ds,S.zl,R):[],bad=l.find(k=>!k.ok),okL=l.filter(k=>k.ok);
+ $('zmsg').textContent=!good?'Zadej osové vzdálenosti oddělené středníkem, třeba 5; 5; 4,75. Nejvýš deset kolejí a poloměr větší než nula.':!bad?'':bad.arc&&bad.maxR>0?`Oblouk se ke koleji ${bad.i+1} nevejde. Zmenši poloměr nejvýš na ${Math.floor(bad.maxR)} m.`:`Kolej ${bad.i+1} je moc blízko. Od předchozí koleje musí být aspoň ${f(Math.ceil((bad.min-bad.D+ds[bad.i])*100-1e-6)/100)} m.`;
+ const row=(a,b,c,q='')=>`<tr class="${q}"><td>${a}</td><td>${b}</td><td>${c}</td></tr>`,n=esc(t.name);
+ $('zsteps').innerHTML=row(n+' v hlavní koleji','','','sw')+okL.map(k=>{const len=f(k.g,1)+' m'+(k.e?` <small>± ${f(Math.ceil(k.e*10)/10,1)}</small>`:''),o=f(k.real,2)+' m';return row('Rovná kolej',len,'')+(k.arc?row(`Oblouk R ${f(R,0)} m do koleje ${k.i+1}`,f(R*t.ang*rad,1)+' m',o):row(`${n} na opačnou stranu, odbočka je kolej ${k.i+1}`,'',o,'sw'))}).join('');
+ $('zper').textContent=`U vybrané výhybky posune 1 m koleje osu o ${f(Math.sin(t.ang*rad)*100,0)} cm.`;
+ zpic(t,okL,R)};
+const zpic=(t,l,R)=>{const s=$('zpic'),W=s.clientWidth||700,n=Math.max(1,l.length),H=100+n*(n>4?52:76);s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.style.height=H+'px';
+ const a=t.ang*rad,S1=Math.sin(a),C=Math.cos(a),T=through(t),b=Math.max(0,t.x-t.y/Math.tan(a)),D=l.length?l.at(-1).real:5;
+ let x=t.x,y=t.y;const wh=[],ye=[],lab=[],toes=[];const ends=[];
+ const pts=[['w',[0,0],[b,0],[x,y]]];
+ for(const k of l){const x2=x+k.g*C,y2=y+k.g*S1;if(k.g)pts.push(['y',[x,y],[x2,y2]]);lab.push([(x+x2)/2,(y+y2)/2,f(k.g,1)+' m']);
+  if(k.arc){const q=R*Math.tan(a/2),e=[x2+R*S1,k.real];pts.push(['y',[x2,y2],[x2+q*C,y2+q*S1],e]);ends.push(e);lab.push([x2+q*C,k.real,'oblouk',1]);}
+  else{const e=[x2+t.x*C+t.y*S1,k.real];pts.push(['w',[x2,y2],[x2+T*C,y2+T*S1]],['w',[x2,y2],[x2+b*C,y2+b*S1],e]);toes.push([x2,y2]);ends.push(e);x=x2+T*C;y=y2+T*S1}}
+ const far=Math.max(x,...ends.map(e=>e[0]))*1.12,low=Math.max(y,D),X=v=>W*.05+v/far*W*.93,Y=v=>44+v/low*(H-90),P=p=>X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1);
+ for(const[k,...p]of pts)(k==='w'?wh:ye).push(p.length===3?`M${P(p[0])}Q${P(p[1])} ${P(p[2])}`:`M${P(p[0])}L${P(p[1])}`);
+ wh.unshift(`M0 ${Y(0)}H${W}`,...ends.map(e=>`M${P(e)}H${W}`));
+ const g=(ps,c,w,q='')=>ps.map(p=>`<path d="${p}" fill="none" stroke="${c}" stroke-width="${w}" ${q}/>`).join(''),tx=(x,y,an,c,q='')=>`<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="${an}" ${q}>${c}</text>`;
+ s.innerHTML=g([...wh,...ye],'rgba(255,255,255,.35)',18,'stroke-dasharray="4 7"')+g(wh,'#fff',11)+g(ye,'var(--yel)',11)+g([...wh,...ye],'var(--blue)',6)
+ +[[0,0],...toes].map(p=>`<path d="M${X(p[0]).toFixed(1)} ${(Y(p[1])-12).toFixed(1)}v24" stroke="var(--yel)" stroke-width="4"/>`).join('')
+ +lab.map(([x,y,c,arc])=>arc?tx(X(x),Y(y)+30,'middle',c,'class="y"'):tx(X(x)-12,Y(y)+24,'end',c,'class="y"')).join('')
+ +tx(W-4,Y(0)-16,'end','Hlavní kolej')+ends.map((e,i)=>tx(W-4,Y(e[1])-15,'end','Kolej '+(i+1))).join('')+tx(4,H-6,'start','Příčně zvětšeno')};
+
+const draw=()=>{const z=S.view==='zhlavi';$('spojka').hidden=$('sinfo').hidden=z;$('zhlavi').hidden=$('zinfo').hidden=!z;for(const v of['spojka','zhlavi'])$('v-'+v).setAttribute('aria-pressed',S.view===v);if(z)return drawZ();
+ const A=get(S.A),B=get(S.B),d=num(S.d),R=d>0?solve(A,B,d):null,ok=R&&R.ok;
+ $('chips').innerHTML=['4','4,5','4,75','5','5,5','6','7'].map(c=>`<button data-d="${c}" aria-pressed="${num(c)===d}">${c} m</button>`).join('');
+ $('L').textContent=ok?f(R.L,1)+' m':'–';
+ $('facts').innerHTML=ok?[['Přesný výpočet',f(Math.max(0,R.exact),3)+' m'],['Osy po zaokrouhlení',f(R.real,3)+' m'],['Odchylka',(R.err>0?'+':'')+f(R.err,0)+' mm'],...(tol(A,B,R)?[['Možná nepřesnost','± '+f(Math.ceil(tol(A,B,R)*10-1e-6)/10,1)+' m']]:[]),['Začátek výhybky A až B',(A.guess||B.guess?'asi ':'')+f(R.run,1)+' m']].map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join(''):'';
+ $('msg').textContent=!R?'Zadej osovou vzdálenost v metrech, třeba 4,75.':!ok?`Koleje jsou moc blízko u sebe. S těmito výhybkami je nejmenší osová vzdálenost ${f(R.min,2)} m.`:R.u.k?`Výhybky mají různý úhel, spojovací kolej proto musí být oblouk o poloměru asi ${R.L?f(Math.abs(R.L/R.u.k),0)+' m':'0 m'}.`:'';
+ $('tab').innerHTML=[...new Set([4,4.5,4.75,5,5.5,6,7,8,10,...(d>0?[d]:[])])].sort((a,b)=>a-b).map(x=>{const r=solve(A,B,x);return`<tr class="${x===d?'on':''}"><td>${f(x)}</td><td>${r.ok?f(r.L,1):'nejde'}</td><td>${r.ok?(r.err>0?'+':'')+f(r.err,0):''}</td></tr>`}).join('');
+ pic(A,B,R)};
+
+const pic=(A,B,R)=>{const s=$('pic'),W=s.clientWidth||700,H=W<560?210:250;s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.style.height=H+'px';
+ const L=R?R.L:0,u=unit(A,B),D=A.y+B.y+L*u.s,run=A.x+B.x+L*u.c,x0=W*.13,x1=W*.87,y0=H-62,y1=42;
+ const X=x=>x0+x/run*(x1-x0),Y=y=>y0-y/(D||1)*(y0-y1),P=(x,y)=>X(x).toFixed(1)+' '+Y(y).toFixed(1);
+ const bend=T=>Math.max(0,T.x-T.y/Math.tan(T.ang*rad));
+ const con=[];for(let i=0,x=A.x,y=A.y,n=40;i<=n;i++){con.push(P(x,y));const t=A.ang*rad+u.k*(i+.5)/n;x+=L/n*Math.cos(t);y+=L/n*Math.sin(t)}
+ const white=[`M0 ${y0}H${W}`,`M0 ${y1}H${W}`,`M${P(0,0)}Q${P(bend(A),0)} ${P(A.x,A.y)}`,`M${P(run,D)}Q${P(run-bend(B),D)} ${P(run-B.x,D-B.y)}`],yel=L?['M'+con.join('L')]:[];
+ const g=(ps,c,w,x='')=>ps.map(p=>`<path d="${p}" fill="none" stroke="${c}" stroke-width="${w}" ${x}/>`).join('');
+ const mx=X(A.x+L*u.c/2),my=Y(D/2),t=(x,y,a,c,q='')=>`<text x="${x}" y="${y}" text-anchor="${a}" ${q}>${c}</text>`;
+ s.innerHTML=g([...white,...yel],'rgba(255,255,255,.35)',22,'stroke-dasharray="4 7"')+g(white,'#fff',13)+g(yel,'var(--yel)',13)+g([...white,...yel],'var(--blue)',7)
+ +[[X(0),y0],[X(run),y1]].map(([x,y])=>`<path d="M${x} ${y-15}V${y+15}" stroke="var(--yel)" stroke-width="4"/>`).join('')
+ +t(X(0),y0+34,'middle','Výhybka A')+t(X(run),y1-22,'middle','Výhybka B')
+ +(R&&R.ok?t(mx+24,my+30,'start',f(L,1)+' m','class="y"')+`<path d="M${W*.045} ${y0-14}V${y1+14}" stroke="#fff" stroke-width="1.5"/>`+t(W*.045+8,(y0+y1)/2+5,'start',f(R.real)+' m'):'')
+ +t(W-4,H-8,'end','Příčně zvětšeno')};
+
+const refresh=()=>{selects();draw();store()};
+const start=data=>{let old=data?.S;if(!old)try{old=JSON.parse(localStorage.getItem(KEY))}catch{}
+ if(old&&typeof old==='object'){S={...S,...old};if(old.v!==2){S.v=2;S.mode='one';for(const k of['A','B'])if(/^r/.test(S[k]))S[k]='g-m'}S.own=Array.isArray(S.own)?S.own.filter(valid):[];if(!forms[S.mode])S.mode='one';S.form=S.form||{}}
+ $('d').value=S.d;for(const k of['zd','zl','zr'])$(k).value=S[k];drawForm();refresh();
+ $('views').onclick=e=>{const v=e.target.dataset.v;if(v){S.view=v;draw();store()}};
+ for(const k of['zt','zd','zl','zr'])$(k).oninput=e=>{S[k]=e.target.value;draw();store()};
+ const setD=l=>{S.zd=$('zd').value=l.join('; ');draw();store()},parts=()=>S.zd.split(/[;\s]+/).filter(Boolean);
+ $('z-add').onclick=()=>{const l=parts();setD([...l,l.at(-1)||'5'])};$('z-del').onclick=()=>setD(parts().slice(0,-1));
+ $('d').oninput=e=>{S.d=e.target.value;draw();store()};
+ for(const k of['A','B'])$(k).onchange=e=>{S[k]=e.target.value;draw();drawForm();store()};
+ $('chips').onclick=e=>{const v=e.target.dataset.d;if(v){S.d=$('d').value=v;draw();store();$('chips').querySelector(`[data-d="${v}"]`).focus()}};
+ $('mode').onchange=e=>{S.mode=e.target.value;drawForm();store()};
+ $('fields').oninput=e=>{S.form[e.target.dataset.k]=e.target.value;check();store()};
+ $('save').onclick=()=>{const r=check(),name=(S.form.name||'').trim()||(S.mode==='one'?tuned():''),o=$('out');if(typeof r==='string')return;if(!name){o.className='bad';o.textContent='Ještě výhybku pojmenuj.';$('f-name').focus();return}
+  const was=S.own.find(t=>t.name===name),t={id:was?.id||'u'+Date.now(),name,ang:r.ang,y:r.y,x:r.x,T:r.T,guess:!!r.guess};S.own=was?S.own.map(q=>q===was?t:q):[...S.own,t];S.A=S.B=t.id;S.form.name='';drawForm();refresh();o.textContent=`Uloženo. „${name}“ je teď vybraná nahoře pro A i B.`};
+ $('own').onclick=e=>{const{x,e:ed}=e.target.dataset;if(x){S.own=S.own.filter(t=>t.id!==x);refresh()}if(ed){const t=get(ed);S.mode='dim';Object.assign(S.form,{name:t.name,y:f(t.y,4),a2:f(t.ang,4),x:f(t.x,3)});drawForm();store();$('f-y').focus()}};
+ $('copy').onclick=async()=>{const m=$('shareMsg');if(!S.own.length){m.textContent='Zatím nemáš uloženou žádnou vlastní výhybku.';return}$('code').value=JSON.stringify(S.own.map(({name,ang,y,x,T,guess})=>({name,ang,y,x,T,guess})));try{await navigator.clipboard.writeText($('code').value);m.textContent='Zkopírováno.'}catch{$('code').select();m.textContent='Kód je označený, zkopíruj ho přes Ctrl+C.'}};
+ $('load').onclick=()=>{const m=$('shareMsg');let l;try{l=JSON.parse($('code').value)}catch{}l=Array.isArray(l)?l.filter(valid):[];if(!l.length){m.textContent='V poli není platný kód výhybek.';return}
+  l.forEach((t,i)=>{const was=S.own.find(q=>q.name===t.name),n={id:was?.id||'u'+Date.now()+'-'+i,name:t.name.slice(0,40),ang:t.ang,y:t.y,x:t.x,T:t.T>0?+t.T:undefined,guess:!!t.guess};S.own=was?S.own.map(q=>q===was?n:q):[...S.own,n]});refresh();m.textContent=`Načtené výhybky: ${l.length}. Najdeš je nahoře ve výběru.`};
+ const ro=new ResizeObserver(draw);ro.observe($('views').parentElement)};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({S}));
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script></body></html>
