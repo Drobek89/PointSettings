@@ -222,21 +222,26 @@ const seg=(id,l)=>`<div class="bar">${l.map(([v,n,on,x=''])=>`<button id="${id}-
 const typeBtns=()=>'<h3>Typ</h3>'+seg('type',Object.entries({S:'S',M:'M',L:'L','+':'+',A:'Angličan',T:'Trojcestná',Y:'Symetrická'}).map(([k,n])=>[k,n,pick.type===k]));
 const dirBtns=()=>pick.type==='Y'?'':`<h3>${pick.type==='A'?'Provedení':pick.type==='T'?'Bližší odbočka':'Odbočení'}</h3>`+seg('m',pick.type==='A'?[[-1,'Angličan',pick.m<0],[1,'Zrcadlový',pick.m>0]]:[[-1,'Vlevo',pick.m<0],[1,'Vpravo',pick.m>0]]);
 const rotBtn=(what,i,n)=>`<h3>Otočení</h3><button id="rot" class="wide">Otočit <span class="dim">(R)</span></button><p class="dim" style="margin:8px 0 0">${what} (${i+1} z ${n})</p>`;
+// angličan: provedení a větev, se kterými vyjde kus před ním s nejmenším stočením
+const turnOf=v=>v.r.J.segs.reduce((n,s)=>n+Math.abs(s.turn||0),0);
+const bestA=()=>{const o=sel?.pid&&W.obj[sel.pid];if(!o||pick.type!=='A'||pick.track===null)return null;const p=port(o,sel.k);if(Math.abs(tilt(p.h))<1e-3)return null;const v=variants(p,'A',pick.track)[0];return v?{v,m:v.it.m,k:/[ab]/.test(v.it.p)?0:1}:null};
+const autoA=()=>{const b=bestA();if(b){pick.m=b.m;pick.k=b.k;pick.lay=null}};
 // výchozí směr a otočení pro právě vybraný konec
 const preset=()=>{const p=port(W.obj[sel.pid],sel.k),dy=sin(p.h),on=W.ax.map((y,i)=>[(y-p.y)*Math.sign(dy),i]).filter(a=>a[0]>.5).sort((a,b)=>a[0]-b[0]);
- pick.track=on.length?on[0][1]:0;pick.k=0;pick.lay=null;if(Math.abs(tilt(p.h))>1e-3){const v=variants(p,pick.type,pick.track).find(v=>v.it.p===rots()[0]);if(v)pick.m=v.it.m}};
+ pick.track=on.length?on[0][1]:0;pick.k=0;pick.lay=null;if(Math.abs(tilt(p.h))>1e-3){const v=variants(p,pick.type,pick.track).find(v=>v.it.p===rots()[0]);if(v)pick.m=v.it.m}autoA()};
 const panel=()=>{const el=$('panel');cur=null;ghost=null;
  const okEnd=sel?.pid&&W.obj[sel.pid]&&(sel.edit||!W.used.has(sel.pid+sel.k));
  if(okEnd){const o=W.obj[sel.pid],p=port(o,sel.k),flat=Math.abs(tilt(p.h))<1e-3,R=rots();pick.k%=R.length;if(pick.track>=W.ax.length)pick.track=0;
   const k=R[pick.k],m=pick.type==='Y'?1:pick.m,tr=flat?null:pick.track,all=variants(p,pick.type,tr,{m,k}),lays=new Set(all.map(v=>v.lay)),v=all.find(v=>v.lay===pick.lay)||all[0];
   if(v){cur=v;ghost=v;if(v.it.mode==='lad'){const e=port(v.r.o,v.it.q),J=join(e.y,e.h,W.ax[v.it.track],near(e.h),RR());if(J&&J.segs.length)v.tail={J,w:walk(e,J)}}}else{const it={type:pick.type,m,p:k,mode:'gap',gap:0};ghost={r:place(p,it,W.ax),bad:true}}
+  const bA=bestA(),better=bA&&(!v||turnOf(v)>turnOf(bA.v)+.5*rad)?`<p>Líp vychází <b>${nameOf('A',bA.m)}</b>, připojená ${bA.k?'krátká':'dlouhá'} větev: ${segText(bA.v.r.J)||'navazuje přímo'}.</p><div class="bar" style="margin-bottom:12px"><button id="better">Použít lepší otočení</button></div>`:'';
   const li=sel.edit?[]:W.ax.map((y,i)=>({i,J:join(p.y,p.h,y,near(p.h),RR())})).filter(l=>l.J&&l.J.segs.length&&l.J.segs.reduce((n,s)=>n+Math.abs(s.turn||0),0)<26*rad);
   el.innerHTML=`<h2>${sel.edit?'Změnit výhybku':'Přidat výhybku'}</h2><p class="dim">Napojuje se na: ${nameOf(o.type,o.m)}, ${TYPES[o.type].ports[sel.k].n}</p>
   ${typeBtns()}${dirBtns()}${rotBtn('Připojená: '+TYPES[pick.type].ports[k].n,pick.k,R.length)}
   ${flat?'':'<h3>Navázat na kolej</h3>'+seg('track',[...W.ax.map((_,i)=>[i,i?i:'Hlavní',pick.track===i]),['x','Hned za sebe',pick.track===null]])}
   ${lays.size>1?'<h3>Uložení</h3>'+seg('lay',[['blizko','Před osou koleje'],['sikmo',lays.has('blizko')?'Za osou koleje':'Pokračuje šikmo'],['plynule','Oblouk před výhybkou'],['kolej','Leží v koleji']].filter(l=>lays.has(l[0])).map(l=>[...l,v.lay===l[0]]))+`<p class="dim" style="margin:8px 0 0">${{blizko:'Šikmá kolej zůstane rovná a odbočka osu koleje nepřekročí.',sikmo:lays.has('blizko')?'Šikmá kolej zůstane rovná, odbočka osu koleje překročí a vrátí se.':'Šikmá kolej zůstane rovná.',plynule:'Šikmá kolej se před výhybkou zahne a odbočka vyjde rovnou do koleje.',kolej:'Přímý směr výhybky leží v ose koleje.'}[v.lay]}</p>`:''}
   <div class="done">${v?`<p><b>${segText(v.r.J)||'Navazuje přímo, bez kusu mezi'}</b>${v.tail?`<br>Za odbočkou: ${segText(v.tail.J)}`:''}</p>`:`<p class="bad">V tomhle otočení to na ${tn(pick.track)} nevyjde. Otoč ji, změň směr nebo vyber jinou kolej.</p>`}
-  <div class="bar"><button id="ok" class="go" ${v?'':'disabled'}>${sel.edit?'Použít změnu':'Přidat výhybku'}</button><button id="no">Zrušit</button></div></div>
+  ${better}<div class="bar"><button id="ok" class="go" ${v?'':'disabled'}>${sel.edit?'Použít změnu':'Přidat výhybku'}</button><button id="no">Zrušit</button></div></div>
   ${li.length?`<h3>Nebo jen kolej bez výhybky</h3><div class="list">${li.map(l=>`<button data-link="${l.i}">${Tn(l.i)}<small>${segText(l.J)}</small></button>`).join('')}</div>`:''}`;return}
  if(sel?.id&&W.obj[sel.id]){const it=S.items.find(i=>i.id===sel.id),o=W.obj[sel.id],c=W.con.find(c=>c.key==='i'+it.id),n=kids(it.id).length;
   el.innerHTML=`<h2>${nameOf(o.type,o.m)}</h2>${note?`<p class="bad">${note}</p>`:''}${c?`<p>Před ní: ${segText(c.J)||'navazuje přímo'}.</p>`:''}
@@ -297,10 +302,11 @@ const start=data=>{let old=data?.S;if(!old)try{old=JSON.parse(localStorage.getIt
  const pn=$('panel');
  pn.onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   const redo=()=>{panel();paint();$(b.id)?.focus({preventScroll:true})};
-  if(d.type){pick.type=d.type;pick.k=0;pick.lay=null;redo()}
+  if(d.type){pick.type=d.type;pick.k=0;pick.lay=null;autoA();redo()}
   else if(d.m){pick.m=+d.m;redo()}
   else if(b.id==='rot')rotate()
-  else if(d.track){pick.track=d.track==='x'?null:+d.track;pick.lay=null;redo()}
+  else if(d.track){pick.track=d.track==='x'?null:+d.track;pick.lay=null;autoA();redo()}
+  else if(b.id==='better'){autoA();panel();paint();$('rot')?.focus({preventScroll:true})}
   else if(d.lay){pick.lay=d.lay;redo()}
   else if(b.id==='no'){sel=sel.edit?{id:sel.edit}:null;render()}
   else if(b.id==='ok'&&cur){const v=cur,s=sel;change(()=>{let id=s.edit;note='';if(id)applyEdit(S.items.find(i=>i.id===id),v.it);else if(s.pid)id=addVar({id:s.pid,k:s.k},v);else S.items.push({id:id=S.n++,...v.it});sel={id};setView()})}
