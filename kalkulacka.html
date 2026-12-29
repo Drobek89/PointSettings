@@ -165,9 +165,9 @@ const dists=()=>S.zd.split(/[;\s]+/).filter(Boolean).map(num);
 const drawZ=()=>{const t=get(S.zt),ds=dists(),R=num(S.zr),good=ds.length&&ds.length<=10&&ds.every(d=>d>0)&&(S.zl!=='arc'||R>0);
  $('zrw').hidden=S.zl!=='arc';$('z-del').disabled=ds.length<2;$('z-add').disabled=ds.length>=10;
  const l=good?ladder(t,ds,S.zl,R):[],bad=l.find(k=>!k.ok),okL=l.filter(k=>k.ok);
- $('zmsg').textContent=!good?'Zadej osové vzdálenosti oddělené středníkem, třeba 5; 5; 4,75. Nejvýš deset kolejí a poloměr větší než nula.':!bad?'':bad.arc&&bad.maxR>0?`Oblouk se ke koleji ${bad.i+1} nevejde. Zmenši poloměr nejvýš na ${Math.floor(bad.maxR)} m.`:`Kolej ${bad.i+1} je moc blízko. Od předchozí koleje musí být aspoň ${f(Math.ceil((bad.min-bad.D+ds[bad.i])*100-1e-6)/100)} m.`;
+ $('zmsg').textContent=!good?'Zadej osové vzdálenosti oddělené středníkem, třeba 5; 5; 4,75. Nejvýš deset kolejí a poloměr větší než nula.':!bad?'':bad.arc&&bad.maxR>0?`Oblouk se ke koleji ${2*bad.i+2} nevejde. Zmenši poloměr nejvýš na ${Math.floor(bad.maxR)} m.`:`Kolej ${2*bad.i+2} je moc blízko. Od předchozí koleje musí být aspoň ${f(Math.ceil((bad.min-bad.D+ds[bad.i])*100-1e-6)/100)} m.`;
  const row=(a,b,c,q='')=>`<tr class="${q}"><td>${a}</td><td>${b}</td><td>${c}</td></tr>`,n=esc(t.name);
- $('zsteps').innerHTML=row(n+' v hlavní koleji','','','sw')+okL.map(k=>{const len=f(k.g,1)+' m'+(k.e?` <small>± ${f(Math.ceil(k.e*10)/10,1)}</small>`:''),o=f(k.real,2)+' m';return row('Rovná kolej',len,'')+(k.arc?row(`Oblouk R ${f(R,0)} m do koleje ${k.i+1}`,f(R*t.ang*rad,1)+' m',o):row(`${n} na opačnou stranu, odbočka je kolej ${k.i+1}`,'',o,'sw'))}).join('');
+ $('zsteps').innerHTML=row(n+' v hlavní koleji','','','sw')+okL.map(k=>{const len=f(k.g,1)+' m'+(k.e?` <small>± ${f(Math.ceil(k.e*10)/10,1)}</small>`:''),o=f(k.real,2)+' m';return row('Rovná kolej',len,'')+(k.arc?row(`Oblouk R ${f(R,0)} m do koleje ${2*k.i+2}`,f(R*t.ang*rad,1)+' m',o):row(`${n} na opačnou stranu, odbočka je kolej ${2*k.i+2}`,'',o,'sw'))}).join('');
  $('zper').textContent=`U vybrané výhybky posune 1 m koleje osu o ${f(Math.sin(t.ang*rad)*100,0)} cm.`;
  zpic(t,okL,R)};
 const zpic=(t,l,R)=>{const s=$('zpic'),W=s.clientWidth||700,n=Math.max(1,l.length),H=100+n*(n>4?52:76);s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.style.height=H+'px';
@@ -184,7 +184,7 @@ const zpic=(t,l,R)=>{const s=$('zpic'),W=s.clientWidth||700,n=Math.max(1,l.lengt
  s.innerHTML=g([...wh,...ye],'rgba(255,255,255,.35)',18,'stroke-dasharray="4 7"')+g(wh,'#fff',11)+g(ye,'var(--yel)',11)+g([...wh,...ye],'var(--blue)',6)
  +[[0,0],...toes].map(p=>`<path d="M${X(p[0]).toFixed(1)} ${(Y(p[1])-12).toFixed(1)}v24" stroke="var(--yel)" stroke-width="4"/>`).join('')
  +lab.map(([x,y,c,arc])=>arc?tx(X(x),Y(y)+30,'middle',c,'class="y"'):tx(X(x)-12,Y(y)+24,'end',c,'class="y"')).join('')
- +tx(W-4,Y(0)-16,'end','Hlavní kolej')+ends.map((e,i)=>tx(W-4,Y(e[1])-15,'end','Kolej '+(i+1))).join('')+tx(4,H-6,'start','Příčně zvětšeno')};
+ +tx(W-4,Y(0)-16,'end','Kolej 1 (hlavní)')+ends.map((e,i)=>tx(W-4,Y(e[1])-15,'end','Kolej '+(2*i+2))).join('')+tx(4,H-6,'start','Příčně zvětšeno')};
 
 const draw=()=>{const z=S.view==='zhlavi';$('spojka').hidden=$('sinfo').hidden=z;$('zhlavi').hidden=$('zinfo').hidden=!z;for(const v of['spojka','zhlavi'])$('v-'+v).setAttribute('aria-pressed',S.view===v);if(z)return drawZ();
  const A=get(S.A),B=get(S.B),d=num(S.d),R=d>0?solve(A,B,d):null,ok=R&&R.ok;

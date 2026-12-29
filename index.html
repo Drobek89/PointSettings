@@ -20,32 +20,36 @@ button{padding:8px 13px;border:1px solid currentColor;background:none;color:inhe
 .panel button{border-color:var(--line)}.panel button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
 .panel button:hover:not([aria-pressed=true]):not(:disabled){border-color:var(--link)}
 :focus-visible{outline:3px solid var(--yel);outline-offset:2px;box-shadow:0 0 0 2px #11151f}
-.set{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);gap:12px;max-width:760px}
+.set{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:760px;align-items:end}
 .bar{display:flex;flex-wrap:wrap;gap:8px}
-main{display:grid;grid-template-columns:minmax(0,1fr) 350px;height:clamp(600px,76vh,780px)}
+main{display:grid;grid-template-columns:minmax(0,1fr) 350px;height:max(clamp(640px,80vh,820px),calc(var(--need,0px) + 210px))}
 .stage{background:var(--blue);color:#fff;padding:0 0 14px;display:flex;flex-direction:column}.stage .bar{padding:0 max(2.5vw,16px)}
 svg{display:block;width:100%;flex:1;min-height:0;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 svg text{font:500 14px Barlow,"Segoe UI",sans-serif;fill:#fff;pointer-events:none}svg .y{fill:var(--yel);font-weight:600;font-size:16px}
 .hit{cursor:pointer}.root{cursor:ew-resize}.hit:focus{outline:none}.hit:focus-visible .ring{stroke:#fff;stroke-width:5}
 .panel{padding:18px;border-left:1px solid var(--line);overflow-y:auto}.panel h3{margin:12px 0 5px}.panel h2{margin-bottom:4px}
 .panel .go{background:var(--blue);border-color:var(--blue);color:#fff}.wide{width:100%}.done{position:sticky;bottom:-18px;z-index:1;background:var(--bg);border-top:1px solid var(--line);margin-top:16px;padding:12px 0 18px}
-.lenset{display:grid;grid-template-columns:repeat(2,minmax(0,220px));gap:12px;align-items:end;margin-bottom:14px}#lens td.n{font-size:22px;line-height:1.3}#lens tr.main td{background:light-dark(#fff3a8,#4a4210)}#lens td:first-child,#lens th:first-child{padding-left:8px}
+.lenset{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,220px));gap:12px;align-items:end;margin-bottom:14px}#lens td.n{font-size:22px;line-height:1.3}#lens tr.main td{background:light-dark(#fff3a8,#4a4210)}#lens td:first-child,#lens th:first-child{padding-left:8px}
 .list{display:grid;gap:8px}.list button{text-align:left}.list small{display:block;font-weight:400;font-size:14px;color:var(--dim)}
 table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}td,th{text-align:left;padding:9px 12px 9px 0;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:14px;font-weight:500;color:var(--dim)}td.n{font-weight:600;font-size:18px;white-space:nowrap}
 .two{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:28px clamp(24px,4vw,56px);padding-block:28px}
 details{border-top:1px solid var(--line);margin-top:16px}summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:500;color:var(--link)}
 #probs:empty{display:none}#probs{margin-bottom:14px}
-@media(max-width:900px){main,.two{grid-template-columns:minmax(0,1fr)}main{height:auto}.panel{border-left:0;border-bottom:1px solid var(--line)}svg{flex:none;height:340px}}
-@media(max-width:480px){.set{grid-template-columns:1fr 1fr}.set label:first-child{grid-column:1/-1}}
+.pw{position:relative;flex:1;min-height:var(--need,0px);overflow:hidden}.pw svg{position:absolute;inset:0;height:100%}
+@media(max-width:900px){main,.two{grid-template-columns:minmax(0,1fr)}main{height:auto}.panel{border-left:0;border-bottom:1px solid var(--line)}.pw{flex:none;height:max(340px,var(--need,0px))}}
+#gaps input{position:absolute;width:60px;height:28px;min-height:0;margin:0;padding:0 4px;text-align:center;font-size:16px;font-weight:600;border:1px solid #fff;font-variant-numeric:tabular-nums}
+.trk{padding-block:12px!important;align-items:center}#gmsg{margin:0;padding:0 max(2.5vw,16px)}#gmsg:not(:empty){padding-bottom:12px}
+@media(max-width:480px){#gaps input{width:46px}}
 </style></head><body>
 <header class="pad"><h1>Plánovač zhlaví</h1><p style="margin:6px 0 10px"><a href="kalkulacka.html" style="color:inherit;text-decoration:underline">Kalkulačka kolejových spojek</a></p>
 <div class="set">
-<label>Osové vzdálenosti kolejí po sobě (m)<input id="ds" autocomplete="off"></label>
+<label>Hlavní koleje<select id="two"><option value="">Jednokolejka: 1</option><option value="1">Dvoukolejka: 1 a 2</option></select></label>
+<label>Sudé koleje jsou<select id="even"><option value="d">Dole</option><option value="u">Nahoře</option></select></label>
 <label>Poloměr oblouků (m)<input id="R" inputmode="decimal" autocomplete="off"></label>
 <label>Příčné zvětšení<select id="ky"><option value="auto">Automaticky</option><option value="1">1×</option><option value="2">2×</option><option value="3">3×</option></select></label>
 </div></header>
 <main>
-<div class="stage"><svg id="pic" aria-label="Kolejový plán"></svg>
+<div class="stage"><div class="bar trk" id="tu"></div><div class="pw"><svg id="pic" aria-label="Kolejový plán"></svg><div id="gaps"></div></div><div class="bar trk" id="td"></div><p id="gmsg" role="status"></p>
 <div class="bar"><button id="undo">Zpět</button><button id="redo">Znovu</button><button id="zin">Přiblížit</button><button id="zout">Oddálit</button><button id="fit">Celý plán</button><button id="clear">Vymazat</button></div></div>
 <section class="panel" id="panel" aria-live="polite"></section>
 </main>
@@ -53,7 +57,7 @@ details{border-top:1px solid var(--line);margin-top:16px}summary{min-height:44px
 <section><div id="probs"></div>
 <h2>Délky kolejí</h2>
 <p>Začni všechny koleje v nádraží na jedné kolmé čáře a udělej je dlouhé podle tabulky. Na jejich konce přichyť výhybky a kusy mezi výhybkami spoj nakonec.</p>
-<div class="lenset"><label><span id="refl">Délka hlavní koleje (m)</span><input id="ref" inputmode="decimal" autocomplete="off" placeholder="např. 150"></label>
+<div class="lenset"><label>Známá délka je u<select id="refT"></select></label><label><span id="refl">Délka koleje 1 (m)</span><input id="ref" inputmode="decimal" autocomplete="off" placeholder="např. 150"></label>
 <label>Nádraží je v plánu<select id="side"><option value="auto">Automaticky</option><option value="l">Vlevo</option><option value="r">Vpravo</option></select></label></div>
 <div id="lens"></div>
 <h2 style="margin-top:32px">Kusy mezi výhybkami</h2>
@@ -119,11 +123,15 @@ const put=(type,m,k,p)=>{const q=TYPES[type].ports[k],a=norm(p.h+PI-m*q.h),o={ty
 
 /* ---------- stav ---------- */
 const KEY='planovac-v1';
-let S={ds:'5; 5',R:'300',ky:'auto',ref:'',side:'auto',items:[],links:[],n:1},U=[],V=[],sel=null,pick={type:'S',m:1,k:0,track:null,lay:null},ghost=null,view=null,W={};
-const parseD=()=>{const l=S.ds.split(/[;\s]+/).filter(Boolean).map(num);return l.length<=12&&l.every(d=>d>0)?l:null};
-const axes=()=>{let y=0;return[0,...(parseD()||[]).map(d=>y+=d)]};
+let S={ds:'5; 5',du:'',two:'',even:'d',refT:'0',R:'300',ky:'auto',ref:'',side:'auto',items:[],links:[],n:1},U=[],V=[],sel=null,pick={type:'S',m:1,k:0,track:null,lay:null,tilt:false},ghost=null,view=null,W={};
+// rozteče jsou uložené jako text, desetinná tečka i čárka
+// kolej 1 má index 0, koleje pod ní 1, 2, 3…, koleje nad ní UP+1, UP+2… (pole je řídké)
+const UP=50,parseL=s=>{const l=String(s||'').split(/[;\s]+/).filter(Boolean).map(num);return l.length<=12&&l.every(d=>d>0)?l:null};
+const axes=()=>{const a=[0];let y=0;(parseL(S.ds)||[]).forEach((d,i)=>a[i+1]=y+=d);y=0;(parseL(S.du)||[]).forEach((d,i)=>a[UP+i+1]=y-=d);return a};
+const order=()=>Object.keys(W.ax).map(Number).sort((a,b)=>W.ax[a]-W.ax[b]); // shora dolů
+const no=i=>!i?1:(i>UP)===(S.even==='u')?2*(i%UP):2*(i%UP)+1,isMain=i=>!i||(!!S.two&&no(i)===2);
 const RR=()=>{const r=num(S.R);return r>=RMIN?r:300};
-const tn=i=>i?'kolej '+i:'hlavní kolej',Tn=i=>i?'Kolej '+i:'Hlavní kolej';
+const tn=i=>'kolej '+no(i),Tn=i=>'Kolej '+no(i)+(isMain(i)?' (hlavní)':'');
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
 const change=fn=>{U.push(JSON.stringify(S));if(U.length>80)U.shift();V=[];fn();ghost=null;render();save()};
 
@@ -152,12 +160,12 @@ const place=(p,it,ax)=>{ // p = konec, na který se připojuje
 
 const solve=()=>{const ax=axes(),G={obj:{},con:[],used:new Set(),bad:[],ax},wait=[...S.items];
  let go=true;while(go&&wait.length){go=false;for(let i=0;i<wait.length;i++){const it=wait[i];
-  if(!it.par){if(ax[it.track]===undefined){G.bad.push(`${nameOf(it.type,it.m)}: kolej ${it.track} v plánu není.`)}else{const o={type:it.type,m:it.m,a:norm(it.a),x:0,y:0},q=port(o,it.q||'t');o.x=it.x;o.y=ax[it.track]-q.y;G.obj[it.id]=o}wait.splice(i--,1);go=true;continue}
+  if(!it.par){if(ax[it.track]===undefined){G.bad.push(`${nameOf(it.type,it.m)}: ${tn(it.track)} v plánu není.`)}else{const o={type:it.type,m:it.m,a:norm(it.a),x:0,y:0},q=port(o,it.q||'t');o.x=it.x;o.y=ax[it.track]-q.y;G.obj[it.id]=o}wait.splice(i--,1);go=true;continue}
   const po=G.obj[it.par.id];if(!po)continue;const p=port(po,it.par.k),r=place(p,it,ax);wait.splice(i--,1);go=true;
-  if(!r){G.bad.push(`${nameOf(it.type,it.m)} se nevejde mezi předchozí výhybku a ${it.track?'kolej '+it.track:'hlavní kolej'}. Zkus jiný typ, menší poloměr nebo větší osovou vzdálenost.`);continue}
+  if(!r){G.bad.push(`${nameOf(it.type,it.m)} se nevejde mezi předchozí výhybku a ${tn(it.track)}. Zkus jiný typ, menší poloměr nebo větší osovou vzdálenost.`);continue}
   G.obj[it.id]=r.o;G.used.add(it.par.id+it.par.k);G.used.add(it.id+it.p);G.con.push({key:'i'+it.id,J:r.J,w:r.w,from:p,label:`${nameOf(po.type,po.m)} → ${nameOf(it.type,it.m)}`})}}
  for(const l of S.links){const po=G.obj[l.par.id];if(!po)continue;const p=port(po,l.par.k),D=ax[l.track],J=D===undefined?null:join(p.y,p.h,D,near(p.h),num(l.R)>=RMIN?num(l.R):RR());
-  if(!J){G.bad.push(`${nameOf(po.type,po.m)} nejde napojit na ${l.track?'kolej '+l.track:'hlavní kolej'}.`);continue}
+  if(!J){G.bad.push(`${nameOf(po.type,po.m)} nejde napojit na ${tn(l.track)}.`);continue}
   G.used.add(l.par.id+l.par.k);const w=walk(p,J);G.con.push({key:'l'+l.id,J,w,from:p,label:`${nameOf(po.type,po.m)} → ${tn(l.track)}`,end:{x:w.x,y:w.y,h:near(p.h),track:l.track,pn:TYPES[po.type].ports[l.par.k].n}})}
  let n=0;for(const c of G.con)if(c.J.segs.length)c.no=++n;
  // rovné úseky na kolejích
@@ -193,13 +201,15 @@ const addVar=(par,v)=>{const id=S.n++;S.items.push({id,par,...v.it});if(v.it.mod
 /* ---------- kreslení ---------- */
 const pieceLines=o=>{const T=TYPES[o.type],w=(x,y)=>{y*=o.m;return[o.x+x*cos(o.a)-y*sin(o.a),o.y+x*sin(o.a)+y*cos(o.a)]};
  return[...T.lines.map(([a,b])=>[T.ports[a],T.ports[b]].map(p=>w(p.x,p.y))),...T.curves.map(([a,b])=>{const e=T.ports[b],c=Math.max(0,e.x-e.y/Math.tan(e.h)),r=[];for(let i=0;i<=20;i++){const t=i/20;r.push(w(2*t*(1-t)*c+t*t*e.x,t*t*e.y))}return r})]};
-const bounds=()=>{const xs=[],ys=[...W.ax];for(const o of Object.values(W.obj))for(const l of pieceLines(o))for(const p of l){xs.push(p[0]);ys.push(p[1])}for(const c of W.con)for(const p of c.w.pts){xs.push(p[0]);ys.push(p[1])}if(ghost)for(const l of[...pieceLines(ghost.r.o),ghost.r.w.pts,...(ghost.tail?[ghost.tail.w.pts]:[])])for(const p of l){xs.push(p[0]);ys.push(p[1])}if(!xs.length)xs.push(0,100);return[Math.min(...xs),Math.max(...xs),Math.min(...ys),Math.max(...ys)]};
-const fit=()=>{const s=$('pic'),w=s.clientWidth||700,h=s.clientHeight||400,b=bounds(),dy=Math.max(4,b[3]-b[2]),k=Math.min((w-(w<500?120:185))/Math.max(40,b[1]-b[0]),(h-110)/dy/(+S.ky||1)),ky=+S.ky||Math.min(6,Math.max(1,(h-130)/dy/k));view={k,ky,x:(b[0]+b[1])/2-40/k,y:(b[2]+b[3])/2,auto:true}};
+const bounds=()=>{const xs=[],ys=Object.values(W.ax);for(const o of Object.values(W.obj))for(const l of pieceLines(o))for(const p of l){xs.push(p[0]);ys.push(p[1])}for(const c of W.con)for(const p of c.w.pts){xs.push(p[0]);ys.push(p[1])}if(ghost)for(const l of[...pieceLines(ghost.r.o),ghost.r.w.pts,...(ghost.tail?[ghost.tail.w.pts]:[])])for(const p of l){xs.push(p[0]);ys.push(p[1])}if(!xs.length)xs.push(0,100);return[Math.min(...xs),Math.max(...xs),Math.min(...ys),Math.max(...ys)]};
+const gapsOf=()=>{const o=order();return o.slice(1).map((b,n)=>{const a=o[n],up=a>UP;return{a,b,s:up?'du':'ds',n:up?a-UP-1:b-1}})};
+const fit=()=>{const s=$('pic'),w=s.clientWidth||700,h=s.clientHeight||400,b=bounds(),dy=Math.max(4,b[3]-b[2]),sm=w<500,mL=sm?112:190,mR=sm?62:90,k=Math.min((w-mL-mR)/Math.max(40,b[1]-b[0]),(h-90)/dy/(+S.ky||1)),mn=Math.min(...gapsOf().map(g=>W.ax[g.b]-W.ax[g.a]),9),ky=+S.ky||Math.min(Math.max(6,46/mn/k),Math.max(1,(h-90)/dy/k));view={k,ky,x:(b[0]+b[1])/2-(mL-mR)/2/k,y:(b[2]+b[3])/2,auto:true}};
 const paint=()=>{const s=$('pic'),w=s.clientWidth||700,h=s.clientHeight||400;if(!view||view.auto)fit();s.setAttribute('viewBox',`0 0 ${w} ${h}`);
  const ky=view.ky,X=x=>w/2+(x-view.x)*view.k,Y=y=>h/2+(y-view.y)*view.k*ky,d=l=>'M'+l.map(p=>X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)).join('L');
  const path=(p,c,q,x='')=>`<path d="${p}" fill="none" stroke="${c}" stroke-width="${q}" ${x}/>`,rails=(p,c)=>path(p,'rgba(255,255,255,.3)',14,'stroke-dasharray="3 6"')+path(p,c,9);
  let g='';W.ax.forEach((y,i)=>{const p=`M0 ${Y(y).toFixed(1)}H${w}`;g+=path(p,'rgba(255,255,255,.45)',1.5,'stroke-dasharray="8 7"')+`<g class="hit" data-t="${i}" tabindex="0" role="button" aria-label="Přidat výhybku: ${tn(i)}"><path class="ring" d="${p}" stroke="transparent" stroke-width="${Math.max(16,Math.min(26,view.k*ky*3))}"/></g>`});
  const segs=[],low=[];
+ W.ax.forEach((y,i)=>{if(isMain(i)&&!W.plain.some(q=>q.i===i))segs.push([d([[-1e4,y],[1e4,y]]),'#fff'])});
  for(const q of W.plain)segs.push([d([[q.x0??-1e4,W.ax[q.i]],[q.x1??1e4,W.ax[q.i]]]),'#fff']);
  for(const c of W.con)if(c.J.segs.length)segs.push([d(c.w.pts),'var(--yel)']);
  for(const o of Object.values(W.obj))for(const l of pieceLines(o))segs.push([d(l),'#fff']);
@@ -210,9 +220,16 @@ const paint=()=>{const s=$('pic'),w=s.clientWidth||700,h=s.clientHeight||400;if(
   if(o.type!=='A')g+=`<path d="M${X(a.x).toFixed(1)} ${(Y(a.y)-9).toFixed(1)}v18" stroke="var(--yel)" stroke-width="3.5" pointer-events="none"/>`}
  for(const c of W.con)if(c.no){const n=c.w.pts,a=n[0],b=n.at(-1),mx=(X(a[0])+X(b[0]))/2,my=(Y(a[1])+Y(b[1]))/2,dn=(b[1]-a[1])*(b[0]-a[0])>=0,L=c.J.segs.filter(z=>z.L>.049).map(z=>(z.turn?'oblouk ':'')+f(z.L)).join(' + ');low.push(`<text class="y" x="${(dn?mx-8:mx+8).toFixed(1)}" y="${(my+22).toFixed(1)}" text-anchor="${dn?'end':'start'}">${c.no}: ${L} m</text>`)}
  if(ghost){for(const l of pieceLines(ghost.r.o))g+=path(d(l),ghost.bad?'#ff9a90':'#fff',7,'stroke-dasharray="7 5" pointer-events="none"');for(const l of[ghost.r.w.pts,...(ghost.tail?[ghost.tail.w.pts]:[])])g+=path(d(l),'var(--yel)',7,'stroke-dasharray="7 5" pointer-events="none"')}
- g+=low.join('');W.ax.forEach((y,i)=>g+=`<text x="8" y="${(Y(y)-10).toFixed(1)}">${Tn(i)}</text>`);
+ g+=low.join('');W.ax.forEach((y,i)=>g+=`<text x="${w<500?58:74}" y="${(Y(y)-10).toFixed(1)}">${w<500?'Kolej '+no(i):Tn(i)}</text>`);
  for(const[id,o]of Object.entries(W.obj))for(const k in TYPES[o.type].ports){if(W.used.has(id+k))continue;const p=port(o,k),on=sel?.pid==id&&sel.k===k;g+=`<g class="hit" data-p="${id}" data-k="${k}" tabindex="0" role="button" aria-label="Volný konec: ${esc(nameOf(o.type,o.m))}, ${TYPES[o.type].ports[k].n}"><circle cx="${X(p.x).toFixed(1)}" cy="${Y(p.y).toFixed(1)}" r="15" fill="transparent"/><circle class="ring" cx="${X(p.x).toFixed(1)}" cy="${Y(p.y).toFixed(1)}" r="${on?9:6.5}" fill="${on?'var(--yel)':'var(--blue)'}" stroke="var(--yel)" stroke-width="3"/></g>`}
- s.innerHTML=g};
+ s.innerHTML=g;gaps(Y)};
+// políčka s roztečí na obou okrajích plánu, vždy uprostřed mezi dvěma kolejemi
+const gaps=Y=>{const box=$('gaps'),l=gapsOf(),H=28,ps=[];l.forEach((g,i)=>{const m=(Y(W.ax[g.a])+Y(W.ax[g.b]))/2-H/2;ps.push(i?Math.max(m,ps[i-1]+H+2):m)});
+ while(box.children.length>2*l.length)box.lastChild.remove();while(box.children.length<2*l.length){const e=document.createElement('input');e.inputMode='decimal';e.autocomplete='off';box.append(e)}
+ [...box.children].forEach((e,i)=>{const g=l[i%l.length],left=i<l.length;e.style.top=ps[i%l.length].toFixed(1)+'px';e.style.left=left?'6px':'auto';e.style.right=left?'auto':'6px';e.dataset.s=g.s;e.dataset.n=g.n;e.setAttribute('aria-label',`Rozteč kolejí ${no(g.a)} a ${no(g.b)} v metrech, ${left?'vlevo':'vpravo'}`);e.title=`Rozteč kolejí ${no(g.a)} a ${no(g.b)} (m)`;const v=String(parseL(S[g.s])[g.n]).replace('.',',');if(e!==document.activeElement||e.dataset.v!==v)e.value=v;e.dataset.v=v})};
+const trk=()=>{for(const[id,s]of[['tu','du'],['td','ds']]){const n=parseL(S[s]).length,u=s==='du'?UP:0,ev=no(u+1)%2===0,nm=ev?'sudou':'lichou',keep=S.two&&ev&&n<2;
+ $(id).innerHTML=`<button id="add-${s}" data-add="${s}" ${n>=12?'disabled':''}>Přidat ${nm} (${no(u+n+1)})</button><button id="rem-${s}" data-rem="${s}" ${!n||keep?'disabled':''}>Odebrat ${nm}${n?` (${no(u+n)})`:''}</button>`}
+ const n=order().length;document.querySelector('main').style.setProperty('--need',n*46+60+'px')};
 
 /* ---------- panel: typ, směr, otočení ---------- */
 let cur=null; // rozpracovaná výhybka, v plánu čárkovaně
@@ -229,31 +246,35 @@ const autoA=()=>{const b=bestA();if(b){pick.m=b.m;pick.k=b.k;pick.lay=null}};
 // výchozí směr a otočení pro právě vybraný konec
 const preset=()=>{const p=port(W.obj[sel.pid],sel.k),dy=sin(p.h),on=W.ax.map((y,i)=>[(y-p.y)*Math.sign(dy),i]).filter(a=>a[0]>.5).sort((a,b)=>a[0]-b[0]);
  pick.track=on.length?on[0][1]:0;pick.k=0;pick.lay=null;if(Math.abs(tilt(p.h))>1e-3){const v=variants(p,pick.type,pick.track).find(v=>v.it.p===rots()[0]);if(v)pick.m=v.it.m}autoA()};
+// uložení výhybky přímo v koleji: [konec ležící v koleji, směr toho konce]; v úhlu = v koleji leží odbočka a začátek míří šikmo ven
+const roots=()=>pick.type==='A'?[['a',PI],['c',PI]]:pick.tilt?Object.keys(TYPES[pick.type].ports).filter(q=>/[de]/.test(q)).flatMap(q=>[[q,0],[q,PI]]):[['t',PI],['t',0]];
+const tiltTxt=o=>`Začátek výhybky je vůči kolejím stočený o <b>${f(Math.abs(tilt(port(o,'t').h))/rad,1)}°</b>. V tomhle směru na něj napoj vjezdový oblouk.`;
 const panel=()=>{const el=$('panel');cur=null;ghost=null;
  const okEnd=sel?.pid&&W.obj[sel.pid]&&(sel.edit||!W.used.has(sel.pid+sel.k));
- if(okEnd){const o=W.obj[sel.pid],p=port(o,sel.k),flat=Math.abs(tilt(p.h))<1e-3,R=rots();pick.k%=R.length;if(pick.track>=W.ax.length)pick.track=0;
+ if(okEnd){const o=W.obj[sel.pid],p=port(o,sel.k),flat=Math.abs(tilt(p.h))<1e-3,R=rots();pick.k%=R.length;if(pick.track!==null&&W.ax[pick.track]===undefined)pick.track=0;
   const k=R[pick.k],m=pick.type==='Y'?1:pick.m,tr=flat?null:pick.track,all=variants(p,pick.type,tr,{m,k}),lays=new Set(all.map(v=>v.lay)),v=all.find(v=>v.lay===pick.lay)||all[0];
   if(v){cur=v;ghost=v;if(v.it.mode==='lad'){const e=port(v.r.o,v.it.q),J=join(e.y,e.h,W.ax[v.it.track],near(e.h),RR());if(J&&J.segs.length)v.tail={J,w:walk(e,J)}}}else{const it={type:pick.type,m,p:k,mode:'gap',gap:0};ghost={r:place(p,it,W.ax),bad:true}}
   const bA=bestA(),better=bA&&(!v||turnOf(v)>turnOf(bA.v)+.5*rad)?`<p>Líp vychází <b>${nameOf('A',bA.m)}</b>, připojená ${bA.k?'krátká':'dlouhá'} větev: ${segText(bA.v.r.J)||'navazuje přímo'}.</p><div class="bar" style="margin-bottom:12px"><button id="better">Použít lepší otočení</button></div>`:'';
+  const alt=pick.type==='Y'||better?null:variants(p,pick.type,tr,{m:-m,k})[0],flip=alt&&(!v||(k!=='t'&&turnOf(v)>turnOf(alt)+5*rad))?`<div class="bar" style="margin-bottom:12px"><button id="flip">${pick.type==='A'?'Přepnout provedení':'Přepnout odbočení '+(m>0?'vlevo':'vpravo')}, vyjde to líp</button></div>`:'';
   const li=sel.edit?[]:W.ax.map((y,i)=>({i,J:join(p.y,p.h,y,near(p.h),RR())})).filter(l=>l.J&&l.J.segs.length&&l.J.segs.reduce((n,s)=>n+Math.abs(s.turn||0),0)<26*rad);
   el.innerHTML=`<h2>${sel.edit?'Změnit výhybku':'Přidat výhybku'}</h2><p class="dim">Napojuje se na: ${nameOf(o.type,o.m)}, ${TYPES[o.type].ports[sel.k].n}</p>
   ${typeBtns()}${dirBtns()}${rotBtn('Připojená: '+TYPES[pick.type].ports[k].n,pick.k,R.length)}
-  ${flat?'':'<h3>Navázat na kolej</h3>'+seg('track',[...W.ax.map((_,i)=>[i,i?i:'Hlavní',pick.track===i]),['x','Hned za sebe',pick.track===null]])}
+  ${flat?'':'<h3>Navázat na kolej</h3>'+seg('track',[...order().map(i=>[i,no(i),pick.track===i]),['x','Hned za sebe',pick.track===null]])}
   ${lays.size>1?'<h3>Uložení</h3>'+seg('lay',[['blizko','Před osou koleje'],['sikmo',lays.has('blizko')?'Za osou koleje':'Pokračuje šikmo'],['plynule','Oblouk před výhybkou'],['kolej','Leží v koleji']].filter(l=>lays.has(l[0])).map(l=>[...l,v.lay===l[0]]))+`<p class="dim" style="margin:8px 0 0">${{blizko:'Šikmá kolej zůstane rovná a odbočka osu koleje nepřekročí.',sikmo:lays.has('blizko')?'Šikmá kolej zůstane rovná, odbočka osu koleje překročí a vrátí se.':'Šikmá kolej zůstane rovná.',plynule:'Šikmá kolej se před výhybkou zahne a odbočka vyjde rovnou do koleje.',kolej:'Přímý směr výhybky leží v ose koleje.'}[v.lay]}</p>`:''}
   <div class="done">${v?`<p><b>${segText(v.r.J)||'Navazuje přímo, bez kusu mezi'}</b>${v.tail?`<br>Za odbočkou: ${segText(v.tail.J)}`:''}</p>`:`<p class="bad">V tomhle otočení to na ${tn(pick.track)} nevyjde. Otoč ji, změň směr nebo vyber jinou kolej.</p>`}
-  ${better}<div class="bar"><button id="ok" class="go" ${v?'':'disabled'}>${sel.edit?'Použít změnu':'Přidat výhybku'}</button><button id="no">Zrušit</button></div></div>
+  ${better}${flip}<div class="bar"><button id="ok" class="go" ${v?'':'disabled'}>${sel.edit?'Použít změnu':'Přidat výhybku'}</button><button id="no">Zrušit</button></div></div>
   ${li.length?`<h3>Nebo jen kolej bez výhybky</h3><div class="list">${li.map(l=>`<button data-link="${l.i}">${Tn(l.i)}<small>${segText(l.J)}</small></button>`).join('')}</div>`:''}`;return}
  if(sel?.id&&W.obj[sel.id]){const it=S.items.find(i=>i.id===sel.id),o=W.obj[sel.id],c=W.con.find(c=>c.key==='i'+it.id),n=kids(it.id).length;
-  el.innerHTML=`<h2>${nameOf(o.type,o.m)}</h2>${note?`<p class="bad">${note}</p>`:''}${c?`<p>Před ní: ${segText(c.J)||'navazuje přímo'}.</p>`:''}
+  el.innerHTML=`<h2>${nameOf(o.type,o.m)}</h2>${!it.par&&/[de]/.test(it.q)&&o.type!=='A'?`<p>${tiltTxt(o)}</p>`:''}${note?`<p class="bad">${note}</p>`:''}${c?`<p>Před ní: ${segText(c.J)||'navazuje přímo'}.</p>`:''}
   <div class="list"><button id="edit">Změnit typ, směr nebo otočení</button>
   ${it.par?(it.mode==='gap'?`<label>Rovný kus před ní (m)<input id="e-gap" inputmode="decimal" value="${f(it.gap)}"></label>`:it.mode==='lad'?`<label>Rovný kus před ní (m)<input id="e-g" inputmode="decimal" value="${f(c?.J.segs[0]?.L||0)}"></label><p class="dim">${it.g>=0?'Délka je zadaná ručně. Smazáním hodnoty se zase dopočítá.':'Délka je dopočítaná. Můžeš ji přepsat a oblouk za odbočkou se přizpůsobí.'}</p>`:`<label>Poloměr oblouku před ní (m)<input id="e-R" inputmode="decimal" placeholder="${esc(S.R)}" value="${esc(it.R||'')}"></label>`):`<label>Poloha podél koleje (m)<input id="e-x" inputmode="decimal" value="${f(it.x)}"></label><p class="dim">Můžeš ji i táhnout myší v plánu.</p>`}
   <button data-del="1">Smazat${n?` i s navazujícími (${n})`:''}</button></div>
   ${linksOf(it.id)}`;return}
- if(sel?.track!==undefined&&W.ax[sel.track]!==undefined){const A=pick.type==='A',i=pick.k%2,q=A?['a','c'][i]:'t',base=A||!i?PI:0,m=pick.type==='Y'?1:pick.m,T=TYPES[pick.type],o={type:pick.type,m,a:norm(base-m*T.ports[q].h),x:sel.x,y:0};o.y=W.ax[sel.track]-port(o,q).y;
+ if(sel?.track!==undefined&&W.ax[sel.track]!==undefined){const A=pick.type==='A',R=roots(),i=pick.k%R.length,[q,base]=R[i],m=pick.type==='Y'?1:pick.m,T=TYPES[pick.type],o={type:pick.type,m,a:norm(base-m*T.ports[q].h),x:sel.x,y:0};o.y=W.ax[sel.track]-port(o,q).y;
   cur={it:{type:pick.type,m,a:o.a,q,track:sel.track,x:Math.round(sel.x*10)/10}};ghost={r:{o,J:{segs:[]},w:{pts:[[o.x,o.y]]}}};
-  el.innerHTML=`<h2>${sel.edit?'Změnit výhybku':'Přidat výhybku'}</h2><p class="dim">${Tn(sel.track)}</p>${typeBtns()}${dirBtns()}${rotBtn(A?(i?'Krátká větev leží v koleji':'Dlouhá větev leží v koleji'):'Rozvětvuje se '+(i?'doleva':'doprava'),i,2)}
+  el.innerHTML=`<h2>${sel.edit?'Změnit výhybku':'Přidat výhybku'}</h2><p class="dim">${Tn(sel.track)}</p>${typeBtns()}${dirBtns()}${A?'':'<h3>Uložení v koleji</h3>'+seg('tilt',[[0,'Rovně',!pick.tilt],[1,'V úhlu odbočení',pick.tilt]])}${rotBtn(A?(i?'Krátká větev leží v koleji':'Dlouhá větev leží v koleji'):(pick.tilt?`V koleji leží ${T.ports[q].n}, rozvětvuje se `:'Rozvětvuje se ')+(cos(o.a)<0?'doleva':'doprava'),i,R.length)}${!A&&pick.tilt?`<p style="margin:10px 0 0">${tiltTxt(o)}</p>`:''}
   <div class="done"><div class="bar"><button id="ok" class="go">${sel.edit?'Použít změnu':'Přidat výhybku'}</button><button id="no">Zrušit</button></div></div>`;return}
- el.innerHTML=`<h2>Jak na to</h2><p>Klikni na žlutý kroužek (volný konec) nebo na kolej v plánu. Vyber typ výhybky a směr odbočení.</p><p>Tlačítkem Otočit nebo klávesou R měníš, která kolej výhybky se připojí. Čárkovaný náhled hned ukazuje, jak bude ležet.</p><p>Kliknutím na hotovou výhybku ji změníš nebo smažeš.</p>`};
+ el.innerHTML=`<h2>Jak na to</h2><p>Klikni na žlutý kroužek (volný konec) nebo na kolej v plánu. Vyber typ výhybky a směr odbočení.</p><p>Tlačítkem Otočit nebo klávesou R měníš, která kolej výhybky se připojí. Čárkovaný náhled hned ukazuje, jak bude ležet.</p><p>Kliknutím na hotovou výhybku ji změníš nebo smažeš.</p><p>Rozteče kolejí přepíšeš v políčkách na okrajích plánu.</p>`};
 // přepíše hotovou výhybku; navazující kusy zůstanou, pokud jejich konec dál existuje a je volný
 const applyEdit=(it,n)=>{S.links=S.links.filter(l=>!(it.mode==='lad'&&l.par.id===it.id&&l.par.k===it.q&&l.track===it.track));const{id,par,R}=it;for(const k in it)delete it[k];Object.assign(it,{id,...(par?{par}:{}),...n,...(R?{R}:{})});
  const gone=k=>!TYPES[it.type].ports[k]||(par&&k===it.p),before=S.items.length+S.links.length;for(const c of S.items.filter(c=>c.par?.id===id&&(gone(c.par.k)||(it.mode==='lad'&&c.par.k===it.q))))drop(c.id);S.links=S.links.filter(l=>l.par.id!==id||!gone(l.par.k));
@@ -261,34 +282,43 @@ const applyEdit=(it,n)=>{S.links=S.links.filter(l=>!(it.mode==='lad'&&l.par.id==
 let note='';
 const linksOf=id=>{const l=S.links.filter(l=>l.par.id===id);return l.length?`<h3>Napojení na koleje</h3><div class="list">${l.map(l=>`<div><label>${Tn(l.track)}, poloměr oblouku (m)<input data-lr="${l.id}" id="lr-${l.id}" inputmode="decimal" placeholder="${esc(S.R)}" value="${esc(l.R||'')}"></label><button data-ld="${l.id}" style="margin-top:8px">Zrušit napojení</button></div>`).join('')}</div>`:''};
 
-const lists=()=>{$('probs').innerHTML=(parseD()?'':'<p class="bad">Osové vzdálenosti zadej oddělené středníkem, třeba 5; 5; 4,75.</p>')+[...new Set(W.bad)].map(b=>`<p class="bad">${esc(b)}</p>`).join('');
+const lists=()=>{$('probs').innerHTML=(S.two&&!Object.keys(W.ax).some(i=>no(+i)===2)?'<p class="bad">Dvoukolejka potřebuje kolej 2. Přidej ji tlačítkem u plánu.</p>':'')+[...new Set(W.bad)].map(b=>`<p class="bad">${esc(b)}</p>`).join('');
  $('parts').innerHTML=W.con.filter(c=>c.no).map(c=>`<tr><td>${c.no}</td><td>${esc(c.label)}</td><td>${c.J.segs.map(s=>s.turn?`<b>${f(s.L)} m</b> oblouk ${side(c.J,s)}, R ${f(s.R,0)} m, stočení ${f(Math.abs(s.turn)/rad,1)}°`:`<b>${f(s.L)} m</b> rovná`).join('<br>')}${c.J.small?'<br><span class="dim">Poloměr zmenšený, aby se kus vešel</span>':''}</td></tr>`).join('')||'<tr><td colspan="3" class="dim">Zatím tu nic není. Napoj první volný konec.</td></tr>';
  // délky od společné kolmé čáry v nádraží ke konci, na který se přichytí výhybka
  const R=W.plain.filter(p=>p.x1===null),Lf=W.plain.filter(p=>p.x0===null),left=S.side==='l'||(S.side==='auto'&&Lf.length>R.length),l=(left?Lf:R).map(p=>({...p.e,i:p.i,p:left?-p.e.x:p.e.x}));
- const base=l.find(e=>!e.i)||l.reduce((a,b)=>!a||b.p<a.p?b:a,null),len=num(S.ref);
- $('refl').textContent=`Délka ${base&&base.i?'koleje '+base.i:'hlavní koleje'} (m)`;
- $('lens').innerHTML=l.length<2?`<p class="dim">Na této straně plánu zatím nejsou dvě koleje, které by šlo porovnat.</p>`:`<table><thead><tr><th>Kolej</th><th>Délka</th><th>Na konec přijde</th></tr></thead><tbody>${l.map(e=>{const d=e.p-base.p,v=len-d,txt=len>0?(v>0?f(v)+' m':'moc krátká'):e===base?'zadej nahoře':Math.abs(d)<.05?'stejná':`o ${f(Math.abs(d))} m ${d>0?'kratší':'delší'}`;return`<tr class="${e===base?'main':''}"><td>${Tn(e.i)}</td><td class="n">${txt}</td><td>${e.arc?`oblouk od: ${esc(e.who)}, ${e.pn}`:`${esc(e.who)}, ${e.pn}`}</td></tr>`}).join('')}</tbody></table>${len>0&&l.some(e=>len-(e.p-base.p)<=0)?'<p class="bad" style="margin-top:10px">Některá kolej by vyšla záporně. Zadej delší hlavní kolej.</p>':''}${S.ref.trim()&&!(len>0)?'<p class="bad" style="margin-top:10px">Délku zadej jako kladné číslo, třeba 150.</p>':''}`;
+ l.sort((a,b)=>W.ax[a.i]-W.ax[b.i]);
+ const long=l.reduce((a,b)=>!a||b.p<a.p?b:a,null),short=l.reduce((a,b)=>!a||b.p>a.p?b:a,null),want=S.refT==='min'?short:S.refT==='max'?long:l.find(e=>e.i===+S.refT),base=want||l.find(e=>!e.i)||long,len=num(S.ref);
+ const opts=[...order().map(i=>[String(i),Tn(i)]),['min','Nejkratší kolej'],['max','Nejdelší kolej']];if(!opts.some(o=>o[0]===S.refT))opts.push([S.refT,'Kolej mimo plán']);
+ $('refT').innerHTML=opts.map(([v,n])=>`<option value="${v}">${n}</option>`).join('');$('refT').value=S.refT;
+ $('refl').textContent=`Délka ${base?'koleje '+no(base.i):'koleje'} (m)`;
+ $('lens').innerHTML=(!want&&base&&l.length>1?`<p class="dim">Vybraná kolej na téhle straně nemá volný konec, délka se bere jako ${tn(base.i)}.</p>`:'')+(l.length<2?`<p class="dim">Na této straně plánu zatím nejsou dvě koleje, které by šlo porovnat.</p>`:`<table><thead><tr><th>Kolej</th><th>Délka</th><th>Na konec přijde</th></tr></thead><tbody>${l.map(e=>{const d=e.p-base.p,v=len-d,txt=len>0?(v>0?f(v)+' m':'moc krátká'):e===base?'zadej nahoře':Math.abs(d)<.05?'stejná':`o ${f(Math.abs(d))} m ${d>0?'kratší':'delší'}`;return`<tr class="${e===base?'main':''}"><td>${Tn(e.i)}</td><td class="n">${txt}</td><td>${e.arc?`oblouk od: ${esc(e.who)}, ${e.pn}`:`${esc(e.who)}, ${e.pn}`}</td></tr>`}).join('')}</tbody></table>${len>0&&l.some(e=>len-(e.p-base.p)<=0)?'<p class="bad" style="margin-top:10px">Některá kolej by vyšla záporně. Zadej větší délku.</p>':''}${S.ref.trim()&&!(len>0)?'<p class="bad" style="margin-top:10px">Délku zadej jako kladné číslo, třeba 150.</p>':''}`);
  const cnt={};for(const o of Object.values(W.obj)){const n=nameOf(o.type,o.m);cnt[n]=(cnt[n]||0)+1}$('count').textContent=Object.entries(cnt).map(([n,c])=>`${c}× ${n}`).join(', ')||'Žádná.';
  const pl=W.plain.filter(p=>p.a&&p.b);$('plain').innerHTML=pl.length?`<table><tbody>${pl.map(p=>`<tr><td>${Tn(p.i)}<br><span class="dim">${esc(p.a)} → ${esc(p.b)}</span></td><td class="n">${f(p.x1-p.x0)} m</td></tr>`).join('')}</tbody></table>`:'<p class="dim">Na žádné koleji zatím neleží dvě výhybky za sebou.</p>'};
-const render=(noPanel)=>{W=solve();if(!noPanel)panel();paint();lists();$('undo').disabled=!U.length;$('redo').disabled=!V.length};
+const render=(noPanel)=>{W=solve();if(!noPanel){panel();trk()}paint();lists();$('undo').disabled=!U.length;$('redo').disabled=!V.length};
 
 /* ---------- ukázky ---------- */
 const best=(id,k,type,track,ok=()=>true)=>{W=solve();const v=variants(port(W.obj[id],k),type,track).find(ok);return v?addVar({id,k},v):null};
-const example=e=>{S.items=[];S.links=[];S.n=1;S.R='300';S.ds=e==='slip'?'5; 5':'5; 5; 5';const lad=v=>v.lay!=='kolej'&&v.lay!=='blizko'&&v.it.p==='t',root=t=>{const id=S.n++;S.items.push({id,type:t,m:1,a:0,q:'t',track:0,x:0});return id};
+const example=e=>{S.items=[];S.links=[];S.n=1;S.R='300';S.du='';S.two='';S.refT='0';S.ds=e==='slip'?'5; 5':'5; 5; 5';const lad=v=>v.lay!=='kolej'&&v.lay!=='blizko'&&v.it.p==='t',root=t=>{const id=S.n++;S.items.push({id,type:t,m:1,a:0,q:'t',track:0,x:0});return id};
  if(e==='slip'){const a=root('S'),b=best(a,'d','A',1,v=>v.it.p!=='a'&&v.it.p!=='b');if(b){const k=S.items.at(-1).p==='c'?'d':'c';best(b,k,'S',2,v=>v.it.p==='d')}}
  else{const a=root(e==='mix'?'M':'S'),b=best(a,'d','S',1,lad),c=b&&best(b,'s','S',2,lad);if(c)S.links.push({id:S.n++,par:{id:c,k:'s'},track:3,R:'150'})}};
 
 /* ---------- ovládání ---------- */
 const setView=()=>{view=null};
-const okPlan=o=>o&&Array.isArray(o.items)&&Array.isArray(o.links)&&typeof o.ds==='string'&&o.items.every(i=>TYPES[i.type]&&Number.isInteger(i.id)&&(i.m===1||i.m===-1)&&(!i.par||(Number.isInteger(i.par.id)&&/^[a-z]$/.test(i.par.k)&&TYPES[i.type].ports[i.p]&&(i.mode==='gap'?i.gap>=0:TYPES[i.type].ports[i.q])))&&(i.par||(Number.isFinite(i.x)&&Number.isFinite(i.a))))&&o.items.every(i=>!i.par||TYPES[o.items.find(p=>p.id===i.par.id)?.type]?.ports[i.par.k])&&o.links.every(l=>Number.isInteger(l.id)&&Number.isInteger(l.track)&&TYPES[o.items.find(p=>p.id===l.par?.id)?.type]?.ports[l.par.k]);
-const clean=o=>({ds:o.ds,R:String(o.R||'300'),ky:['1','2','3'].includes(String(o.ky))?String(o.ky):'auto',ref:String(o.ref||''),side:['l','r'].includes(o.side)?o.side:'auto',items:o.items,links:o.links,n:1+Math.max(0,...o.items.map(i=>i.id),...o.links.map(l=>l.id))});
-const inputs=()=>{for(const k of['ds','R','ky','ref','side'])$(k).value=S[k]};
+const okPlan=o=>o&&Array.isArray(o.items)&&Array.isArray(o.links)&&typeof o.ds==='string'&&o.items.every(i=>TYPES[i.type]&&Number.isInteger(i.id)&&(i.m===1||i.m===-1)&&(!i.par||(Number.isInteger(i.par.id)&&/^[a-z]$/.test(i.par.k)&&TYPES[i.type].ports[i.p]&&(i.mode==='gap'?i.gap>=0:TYPES[i.type].ports[i.q])))&&(i.par||(Number.isFinite(i.x)&&Number.isFinite(i.a)&&(!i.q||TYPES[i.type].ports[i.q]))))&&o.items.every(i=>!i.par||TYPES[o.items.find(p=>p.id===i.par.id)?.type]?.ports[i.par.k])&&o.links.every(l=>Number.isInteger(l.id)&&Number.isInteger(l.track)&&TYPES[o.items.find(p=>p.id===l.par?.id)?.type]?.ports[l.par.k]);
+const okL=s=>parseL(s)?String(s||''):'',clean=o=>({ds:okL(o.ds),du:okL(o.du),two:o.two?'1':'',even:o.even==='u'?'u':'d',refT:/^(\d+|min|max)$/.test(o.refT)?String(o.refT):'0',R:String(o.R||'300'),ky:['1','2','3'].includes(String(o.ky))?String(o.ky):'auto',ref:String(o.ref||''),side:['l','r'].includes(o.side)?o.side:'auto',items:o.items,links:o.links,n:1+Math.max(0,...o.items.map(i=>i.id),...o.links.map(l=>l.id))});
+const inputs=()=>{for(const k of['two','even','R','ky','ref','side'])$(k).value=S[k]};
 const start=data=>{let old=data?.S;if(!old)try{old=JSON.parse(localStorage.getItem(KEY))}catch{}
  if(okPlan(old))S=clean(old);else example('mix');inputs();render();
- for(const k of['ref','side'])$(k).oninput=e=>{S[k]=e.target.value;lists();save()};
- for(const k of['ds','R','ky'])$(k).oninput=e=>{S[k]=e.target.value;setView();render();save()};
+ for(const k of['ref','side','refT'])$(k).oninput=e=>{S[k]=e.target.value;lists();save()};
+ for(const k of['two','even'])$(k).oninput=e=>{const v=e.target.value;change(()=>{S[k]=v;const s=S.even==='u'?'du':'ds';if(S.two&&!S[s].trim())S[s]='5';setView()})};
+ const say=m=>{$('gmsg').textContent=m};
+ $('gaps').onchange=e=>{const el=e.target,v=num(el.value),s=el.dataset.s,l=parseL(S[s]);if(!(v>0&&v<=100)){el.value=el.dataset.v;say('Rozteč musí být kladné číslo do 100 m, třeba 4,75. Vrátil jsem původní hodnotu.');return}say('');if(l[+el.dataset.n]===v){el.value=el.dataset.v;return}l[+el.dataset.n]=v;change(()=>{S[s]=l.join('; ');setView()})};
+ $('gaps').addEventListener('focusin',e=>e.target.select());$('gaps').onkeydown=e=>{if(e.key==='Enter')e.target.blur()};
+ $('tu').onclick=$('td').onclick=e=>{const b=e.target.closest('button');if(!b)return;const s=b.dataset.add||b.dataset.rem,l=parseL(S[s]),u=s==='du'?UP:0;say('');
+  change(()=>{if(b.dataset.add)l.push(5);else{const x=u+l.length,nm=tn(x),n0=S.items.length;l.pop();for(const i of S.items.filter(i=>i.track===x))drop(i.id);S.links=S.links.filter(q=>q.track!==x);if(S.refT===String(x))S.refT='0';if(S.items.length<n0)say(`S ${nm.replace('kolej','kolejí')} zmizely i výhybky, které na ní ležely. Vrátíš je tlačítkem Zpět.`);sel=null}S[s]=l.join('; ');setView()});$(b.id)?.focus({preventScroll:true})};
+ for(const k of['R','ky'])$(k).oninput=e=>{S[k]=e.target.value;setView();render();save()};
  const tap=t=>{const h=t.closest('.hit');if(!h){sel=null}else if(h.dataset.p){sel={pid:+h.dataset.p,k:h.dataset.k};preset()}
-  else if(h.dataset.i)sel={id:+h.dataset.i};else sel={track:+h.dataset.t,x:tapX};note='';render()};
+  else if(h.dataset.i)sel={id:+h.dataset.i};else{sel={track:+h.dataset.t,x:tapX};pick.tilt=false}note='';render()};
  let tapX=0,drag=null;const pic=$('pic'),wx=e=>view.x+(e.clientX-pic.getBoundingClientRect().left-pic.clientWidth/2)/view.k;
  pic.onpointerdown=e=>{const h=e.target.closest('.hit'),it=h?.dataset.i&&S.items.find(i=>i.id==h.dataset.i);drag={x:e.clientX,y:e.clientY,t:e.target,v:{...view},it:it&&!it.par?it:null,x0:it?.x,was:JSON.stringify(S),moved:false};tapX=wx(e)};
  pic.onpointermove=e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(!drag.moved&&Math.hypot(dx,dy)<6)return;if(!drag.moved){drag.moved=true;try{pic.setPointerCapture(e.pointerId)}catch{}}
@@ -297,7 +327,7 @@ const start=data=>{let old=data?.S;if(!old)try{old=JSON.parse(localStorage.getIt
  pic.onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest('.hit')){e.preventDefault();tapX=view.x;tap(e.target);$('panel').querySelector('button,input,select')?.focus()}};
  const zoom=k=>{view={...view,k:Math.min(60,Math.max(.5,view.k*k)),auto:false};paint()};$('zin').onclick=()=>zoom(1.35);$('zout').onclick=()=>zoom(1/1.35);$('fit').onclick=()=>{setView();paint()};
  pic.addEventListener('wheel',e=>{if(e.ctrlKey){e.preventDefault();zoom(e.deltaY<0?1.15:1/1.15)}},{passive:false});
- const time=(a,b)=>{if(!a.length)return;b.push(JSON.stringify(S));S=JSON.parse(a.pop());sel=null;ghost=null;setView();inputs();render();save()};$('undo').onclick=()=>time(U,V);$('redo').onclick=()=>time(V,U);
+ const time=(a,b)=>{if(!a.length)return;b.push(JSON.stringify(S));S=JSON.parse(a.pop());sel=null;ghost=null;$('gmsg').textContent='';setView();inputs();render();save()};$('undo').onclick=()=>time(U,V);$('redo').onclick=()=>time(V,U);
  $('clear').onclick=()=>change(()=>{S.items=[];S.links=[];sel=null;setView()});
  const pn=$('panel');
  pn.onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
@@ -306,17 +336,22 @@ const start=data=>{let old=data?.S;if(!old)try{old=JSON.parse(localStorage.getIt
   else if(d.m){pick.m=+d.m;redo()}
   else if(b.id==='rot')rotate()
   else if(d.track){pick.track=d.track==='x'?null:+d.track;pick.lay=null;autoA();redo()}
+  else if(b.id==='flip'){pick.m=-pick.m;panel();paint();$('rot')?.focus({preventScroll:true})}
   else if(b.id==='better'){autoA();panel();paint();$('rot')?.focus({preventScroll:true})}
+  else if(d.tilt){pick.tilt=d.tilt==='1';pick.k=pick.k%2;redo()}
   else if(d.lay){pick.lay=d.lay;redo()}
   else if(b.id==='no'){sel=sel.edit?{id:sel.edit}:null;render()}
   else if(b.id==='ok'&&cur){const v=cur,s=sel;change(()=>{let id=s.edit;note='';if(id)applyEdit(S.items.find(i=>i.id===id),v.it);else if(s.pid)id=addVar({id:s.pid,k:s.k},v);else S.items.push({id:id=S.n++,...v.it});sel={id};setView()})}
   else if(b.id==='edit'){const it=S.items.find(i=>i.id===sel.id);pick.type=it.type;pick.m=it.m;pick.lay=null;
    if(it.par){sel={pid:it.par.id,k:it.par.k,edit:it.id};const R=rots(),same={b:'a',d:'c'};pick.k=Math.max(0,R.indexOf(it.type==='A'&&same[it.p]?same[it.p]:it.p));pick.track=it.mode==='gap'?null:it.track;pick.lay=layOf(it)}
-   else{pick.k=it.type==='A'?+(it.q==='c'):+(cos(it.a)<0);sel={track:it.track,x:it.x,edit:it.id}}render()}
+   else{pick.tilt=it.type!=='A'&&/[de]/.test(it.q||'');pick.k=Math.max(0,roots().findIndex(([q,b])=>q===(it.q||'t')&&(it.type==='A'||Math.abs(norm(b-it.m*TYPES[it.type].ports[q].h-it.a))<1e-3)));sel={track:it.track,x:it.x,edit:it.id}}render()}
   else if(d.link)change(()=>{S.links.push({id:S.n++,par:{id:sel.pid,k:sel.k},track:+d.link});sel=null;setView()});
   else if(d.del)change(()=>{drop(sel.id);sel=null;setView()});
   else if(d.ld)change(()=>{S.links=S.links.filter(l=>l.id!==+d.ld)})};
- const rotate=()=>{if(!(sel?.pid||sel?.track!==undefined))return;pick.k++;pick.lay=null;panel();paint();$('rot')?.focus({preventScroll:true})};
+ const rotate=()=>{if(!(sel?.pid||sel?.track!==undefined))return;pick.k++;pick.lay=null;
+  // připojená odbočka: vybrat směr, se kterým je spojka nejrovnější
+  const k=rots()[pick.k%rots().length],o=sel.pid&&W.obj[sel.pid];if(o&&pick.track!==null&&/[de]/.test(k)&&!/[AY]/.test(pick.type)){const p=port(o,sel.k),c=[pick.m,-pick.m].map(m=>[m,variants(p,pick.type,pick.track,{m,k})[0]]).filter(a=>a[1]).sort((a,b)=>turnOf(a[1])-turnOf(b[1]));if(c.length)pick.m=c[0][0]}
+  panel();paint();$('rot')?.focus({preventScroll:true})};
  addEventListener('keydown',e=>{if((e.key==='r'||e.key==='R')&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)&&$('rot')){e.preventDefault();rotate()}});
  pn.onchange=e=>{const t=e.target,it=sel?.id&&S.items.find(i=>i.id===sel.id);if(t.dataset.lr){change(()=>{S.links.find(l=>l.id===+t.dataset.lr).R=t.value});return}if(!it)return;
   const v=num(t.value);if(t.id==='e-x'&&!Number.isNaN(v))change(()=>{it.x=v});if(t.id==='e-gap'&&v>=0)change(()=>{it.gap=round1(v)});if(t.id==='e-g'&&(v>=0||!t.value.trim()))change(()=>{if(v>=0)it.g=round1(v);else delete it.g;setView()});if(t.id==='e-R')change(()=>{it.R=t.value})};
